@@ -146,22 +146,26 @@ Con el entorno de [getting-started](../../../development/getting-started.md) (Po
    `BORRADOR` que el revisor previsualiza antes de decidir:
 
    ```bash
-   RES=$(call $AUTHOR POST /api/objects/recurso/records -d '{"attributes":{"titulo":"Vídeo: administración de anuncios","tipo":"VIDEO","idioma":"es"}}' | jq -r .id)
+   RES=$(call $AUTHOR POST /api/objects/recurso/records \
+     -d '{"attributes":{"titulo":"Vídeo: administración de anuncios","tipo":"VIDEO","idioma":"es"}}' | jq -r .id)
    ME=$(call $AUTHOR GET /api/auth/me | jq -r .userId)
-   DRAFT_RV=$(call $AUTHOR POST /api/objects/version_recurso/records -d "{\"attributes\":{\"recurso\":\"$RES\",\"numero\":1,\"autor_id\":\"$ME\"}}" | jq -r .id)
+   DRAFT_RV=$(call $AUTHOR POST /api/objects/version_recurso/records \
+     -d "{\"attributes\":{\"recurso\":\"$RES\",\"numero\":1,\"autor_id\":\"$ME\"}}" | jq -r .id)
    J=$(call $AUTHOR POST /api/lms/ai/scripts -d "{\"briefId\":\"$BRIEF\",\"versionId\":\"$DRAFT_RV\",\"targetSeconds\":60}" | jq -r .id)
    SCRIPT=$(wait_job $AUTHOR /api/lms/ai/jobs/$J)
    call $AUTHOR GET "/api/objects/guion_video/records?version_recurso=$DRAFT_RV" | jq '.content[0].attributes' | tee guion.json
    jq '{guion: (.guion | fromjson)}' guion.json > render.json
    R=$(call $AUTHOR POST /api/lms/studio/resources/$RES/video-renders --data @render.json | jq -r .id)
-   while :; do V=$(call $AUTHOR GET /api/lms/studio/video-renders/$R); s=$(jq -r .status <<<"$V"); [ "$s" = PENDIENTE ] || [ "$s" = EN_CURSO ] || break; sleep 10; done
+   while :; do V=$(call $AUTHOR GET /api/lms/studio/video-renders/$R); s=$(jq -r .status <<<"$V")
+     [ "$s" = PENDIENTE ] || [ "$s" = EN_CURSO ] || break; sleep 10; done
    echo "$V" | tee render-job.json | jq '.status, .error, .video, .subtitles'   # HECHO, null, sha256 y tamaños
    RV=$(jq -r .versionId <<<"$V")
    call $AUTHOR GET "/api/objects/artefacto_generado/records?version_recurso=$RV" | jq '.content[].attributes | {formato, sha256, parametros}'
    call $AUTHOR PATCH /api/objects/version_recurso/records/$RV -d '{"attributes":{"estado":"EN_REVISION"}}' | jq .attributes.estado
    curl -s -H "Authorization: Bearer $REVIEWER" $API/api/lms/studio/resource-versions/$RV/video -o previsualizacion.mp4
    ffprobe -v error -show_format -show_streams -of json previsualizacion.mp4 > ffprobe.json   # y verlo antes de decidir
-   call $AUTHOR PATCH /api/objects/version_recurso/records/$RV -d '{"attributes":{"estado":"APROBADA"}}' -o /dev/null -w '%{http_code}\n'  # 403
+   call $AUTHOR PATCH /api/objects/version_recurso/records/$RV -d '{"attributes":{"estado":"APROBADA"}}' \
+     -o /dev/null -w '%{http_code}\n'                                                       # 403
    call $REVIEWER PATCH /api/objects/version_recurso/records/$RV -d '{"attributes":{"estado":"APROBADA"}}' | jq .attributes.estado
    call $ADMIN PATCH /api/objects/version_recurso/records/$RV -d '{"attributes":{"estado":"PUBLICADA"}}' | jq .attributes.estado
    ```

@@ -21,11 +21,10 @@ el cuándo, en [`roadmap.md`](roadmap.md).
 - A fecha de 2026-11-03, con la unidad de demostración de extremo a extremo (E38.1, #300), RF-IA-01…07, RF-MED-01 y
   RF-MED-02 están `implementado`; RF-IA-08 y RF-MED-04 esperan la interfaz (front#176, front#171), RF-IA-09 su primera ejecución
   real (#290), RF-MED-03 su PR (#298) y RF-IA-10 el feedback contextual de F6.
-- A fecha de 2026-11-29, RF-IA-08 (front#176), RF-MED-03 (#298) y RF-MED-04 (front#171) también están `implementado`, y la
-  unidad de demostración llega hasta su vídeo renderizado (con el doble del trabajador), validado y publicado. Siguen
-  pendientes RF-IA-09, que necesita su primera ejecución con un proveedor real, y RF-IA-10, cuyos indicadores 7 y 8 esperan el
-  feedback contextual de F6. Las dos ejecuciones de la unidad de demostración con Anthropic y con OpenAI (#300) tampoco se
-  han hecho: necesitan credenciales.
+- A fecha de 2026-11-29, RF-IA-08 (front#176), RF-MED-03 (#298) y RF-MED-04 (front#171) también están `implementado`.
+  Siguen pendientes RF-IA-09, que necesita su primera ejecución real (#410), y RF-IA-10, cuyos indicadores 7 y 8 esperan
+  el feedback contextual de F6. La unidad de demostración gana su vídeo (PR #409), pero esas pruebas aún no se han
+  ejecutado, y las ejecuciones con Anthropic, con OpenAI y con el trabajador de render real (#300) tampoco.
 
 ## Requisitos funcionales
 
@@ -391,13 +390,14 @@ el cuándo, en [`roadmap.md`](roadmap.md).
   [front PR #177](https://github.com/wasichai/elearning-frontend/pull/177)). La suite completa pasa sin claves: CI no las
   tiene y la unidad de demostración entera corre con el doble determinista (E38.1). Embabel con Anthropic y OpenAI se
   prueba contra el doble HTTP de cada uno; la ejecución contra sus API reales sigue pendiente de credenciales (#300).
-- **RF-IA-09** · F5 · en curso ([#290](https://github.com/wasichai/elearning-backend/issues/290)) — Comparación de modelos por
+- **RF-IA-09** · F5 · en curso ([#290](https://github.com/wasichai/elearning-backend/issues/290); falta [#410](https://github.com/wasichai/elearning-backend/issues/410)) — Comparación de modelos por
   tarea con entradas, criterios, versiones e informes conservados.
   _Aceptación:_ un informe reproducible por tarea comparada.
   _Avance:_ `./gradlew aiEval` (a mano, proveedores reales) compara el análisis de fuentes y la opinión de consistencia sobre
   los conjuntos de `docs/ai/evaluations/` con puntuaciones calculadas por código; en CI, prueba de humo contra el doble
-  HTTP. Faltan las tareas de diseño, borrador y guion y la primera ejecución real (a 2026-11-29, sin hacer: necesita
-  claves), sin la que no hay ningún informe que cumpla la aceptación.
+  HTTP. Faltan las tareas de diseño, borrador y guion y la primera ejecución real
+  ([#410](https://github.com/wasichai/elearning-backend/issues/410); a 2026-11-29, sin hacer porque necesita claves). Sin ella
+  no hay ningún informe que cumpla la aceptación.
 - **RF-IA-10** · F5 · en curso ([#291](https://github.com/wasichai/elearning-backend/issues/291)) — Indicadores de la canalización (§10) calculados desde `AgentRun` y revisiones.
   _Aceptación:_ cada indicador tiene definición escrita y prueba de cálculo; ninguno se presenta como calidad
   pedagógica.
@@ -423,10 +423,12 @@ el cuándo, en [`roadmap.md`](roadmap.md).
   _Aceptación:_ un render fallido o incompleto no se ofrece para publicar.
   _Avance:_ el informe de `ffprobe` y el VTT se comparan con el guion (`RenderedVideoCheck`); lo que no cuadra falla sin
   crear versión, una versión `VIDEO` sin vídeo validado no va a revisión ni se publica (`RenderedVideoGuard`) y el revisor
-  previsualiza el MP4 antes de decidir (E37.3, `VideoRenderApiTest`). La unidad de demostración (E38.1) lo recorre de
-  punta a punta: guion desde su brief, render con el doble del trabajador, validación, previsualización, aprobación por
-  otra persona y publicación. El render real con Remotion y `ffprobe` lo prueba el trabajador en su propio trabajo de CI
-  (`render-worker/test/render.test.mjs`).
+  previsualiza el MP4 antes de decidir (E37.3, `VideoRenderApiTest`). El render real con Remotion y `ffprobe` de los
+  ejemplos del esquema lo prueba el trabajador en su propio trabajo de CI (`render-worker/test/render.test.mjs`). La unidad
+  de demostración (E38.1, PR #409) añade el recorrido con el doble del trabajador, pero a 2026-11-29 esas pruebas no se han
+  ejecutado. Lo que dejó ver: el render no queda ligado a su `guion_video`
+  ([#411](https://github.com/wasichai/elearning-backend/issues/411)) y el aula no sirve el vídeo renderizado
+  ([#412](https://github.com/wasichai/elearning-backend/issues/412)).
 - **RF-MED-04** · F5 · implementado ([#294](https://github.com/wasichai/elearning-backend/issues/294), [front#171](https://github.com/wasichai/elearning-frontend/issues/171)) — Lo publicado funciona sin el proveedor de IA.
   _Aceptación:_ prueba E2E del aula con el proveedor desactivado. La API del aula sin proveedor y la regla de
   `ArchitectureTest` llegan con [#294](https://github.com/wasichai/elearning-backend/issues/294); el e2e de la interfaz
