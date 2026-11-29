@@ -3,6 +3,8 @@ package elearning.ai
 import elearning.jobs.JobRunner
 import elearning.learning.ClassroomApiTestSupport
 import elearning.media.video.RenderWorkerDouble
+import elearning.media.video.RenderedVideoCheck
+import elearning.media.video.VideoRenders
 import kotlinx.coroutines.reactor.awaitSingle
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -56,17 +58,16 @@ internal class DemoUnitFlow(
         val runs: Map<String, JsonNode>,
         // los dos informes de validación: antes y después de la corrección menor de la autora
         val reports: List<JsonNode>,
-        // el render del vídeo de la unidad, HECHO (GET /api/lms/studio/video-renders/{id})
-        val video: JsonNode,
     )
 
-    // los pasos de IA y las validaciones que otra clase dejó pendientes cuentan para la concurrencia y el tope por persona
+    // los pasos de IA, las validaciones y los renders que otra clase dejó pendientes cuentan para la concurrencia y el tope por
+    // persona; con lms.render.max-concurrent=1, un render huérfano bloquearía el de la demo
     fun cancelLeftovers() =
         runBlocking {
             db
                 .sql(
                     "UPDATE lms.trabajo SET estado = 'CANCELLED', reclamado_en = NULL, terminado_en = now() " +
-                        "WHERE (tipo LIKE 'ai.%' OR tipo = '${DraftValidations.JOB_TYPE}') AND estado IN ('QUEUED', 'RUNNING')",
+                        "WHERE (tipo LIKE 'ai.%' OR tipo IN ('${DraftValidations.JOB_TYPE}', '${VideoRenders.TYPE}')) AND estado IN ('QUEUED', 'RUNNING')",
                 ).fetch()
                 .rowsUpdated()
                 .awaitSingle()
@@ -184,8 +185,8 @@ internal class DemoUnitFlow(
             }
 
             // 11. el vídeo de la unidad (F5: «su vídeo se renderiza y valida»)
-            val (script, video) = video(author, reviewer, authorId, brief, learner, generator)
-            return Result(course, version, runs + ("SCRIPT" to script), listOf(first, second), video)
+            val script = video(author, reviewer, authorId, brief, learner, generator)
+            return Result(course, version, runs + ("SCRIPT" to script), listOf(first, second))
         } finally {
             // fuera del catálogo de las demás pruebas
             runBlocking {
@@ -202,7 +203,11 @@ internal class DemoUnitFlow(
     // ese guion y lo hace el doble del trabajador (RenderWorkerDouble), que contesta con la duración y los subtítulos del guion;
     // la plataforma valida el informe de ffprobe y el VTT contra el guion (RF-MED-03) y solo entonces guarda el vídeo en una
     // versión nueva en BORRADOR. Esa versión la previsualiza el revisor antes de decidir y pasa el mismo flujo que las lecturas:
-    // la autora la envía, el revisor la aprueba y quien publica la publica. Devuelve la ejecución del guion y el render
+    // la autora la envía, el revisor la aprueba y quien publica la publica. Devuelve la ejecución del guion.
+    //
+    // La API de render recibe el guion en el cuerpo y no sabe de qué guion_video sale: la versión con el vídeo (la 2) no queda
+    // ligada al guion guardado (en la 1) ni lleva guion ni transcripción (#411). Y el aula solo sirve el archivo de una versión
+    // de recurso, no su vídeo, así que este no se enlaza a ninguna lección (#412)
     private fun video(
         author: String,
         reviewer: String,
@@ -210,7 +215,7 @@ internal class DemoUnitFlow(
         brief: String,
         learner: String,
         generator: String,
-    ): Pair<JsonNode, JsonNode> {
+    ): JsonNode {
         val resource = created(author, "recurso", mapOf("titulo" to "Vídeo: administración de anuncios", "tipo" to "VIDEO", "idioma" to "es"))
         val draft = created(author, "version_recurso", mapOf("recurso" to resource, "numero" to 1, "autor_id" to authorId))
 
@@ -223,6 +228,8 @@ internal class DemoUnitFlow(
         assertEquals(VIDEO_SECONDS, stored["duracion_segundos"].asInt())
         val script = json.readTree(stored["guion"].asString())
         val subtitles = stored["subtitulos_vtt"].asString().toByteArray()
+        // los subtítulos guardados son los que el render exigirá a ese guion: los mismos tiempos, señal por señal
+        assertEquals(emptyList<String>(), RenderedVideoCheck.subtitles(stored["subtitulos_vtt"].asString(), RenderedVideoCheck.expected(script)))
 
         // el render: solo quien puede crear versiones de recurso lo pide; el estudiante, no
         assertEquals(HttpStatus.FORBIDDEN, renderOf(learner, resource, script).first)
@@ -238,7 +245,8 @@ internal class DemoUnitFlow(
         assertEquals("HECHO", done["status"].asString(), done.toString())
         assertEquals(RenderWorkerDouble.VIDEO_SHA256, done["video"]["sha256"].asString())
         assertEquals(RenderWorkerDouble.sha256(subtitles), done["subtitles"]["sha256"].asString())
-        // al trabajador le llega el guion guardado, tal cual y con el secreto; nada más que ese render
+        // al trabajador le llega el guion que se pidió, tal cual y con el secreto, y nada más que ese render. Que ese guion sea
+        // el guardado lo pone esta prueba al pedirlo: la API de render no conoce guion_video (#411)
         val sent =
             RenderWorkerDouble.server.allServeEvents
                 .filter { it.request.method.value() == "PUT" }
@@ -279,7 +287,7 @@ internal class DemoUnitFlow(
         val published = attributes(admin, "version_recurso", rendered)
         assertEquals("PUBLICADA", published["estado"].asString())
         assertEquals(RenderWorkerDouble.VIDEO_SHA256, published["video"]["sha256"].asString())
-        return run to done
+        return run
     }
 
     private fun renderOf(

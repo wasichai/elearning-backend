@@ -39,8 +39,9 @@ import java.util.UUID
 import kotlin.concurrent.thread
 
 // el render de vídeo con el render encendido (ADR-0040, RF-MED-02, criterios de #297). El trabajador es su doble
-// (RenderWorkerDouble), un WireMock que hace de render-worker y aquí tarda en contestar, como un render de verdad: así se ve que lo que pasa del límite de concurrencia
-// espera en la cola y que la API sigue respondiendo mientras tanto. La cola se mueve a mano con runOnce
+// (RenderWorkerDouble), un WireMock que hace de render-worker y aquí tarda en contestar, como un render de verdad: así se ve
+// que lo que pasa del límite de concurrencia espera en la cola y que la API sigue respondiendo mientras tanto. La cola se
+// mueve a mano con runOnce
 @TestPropertySource(
     properties = [
         "lms.jobs.scheduling=false",
