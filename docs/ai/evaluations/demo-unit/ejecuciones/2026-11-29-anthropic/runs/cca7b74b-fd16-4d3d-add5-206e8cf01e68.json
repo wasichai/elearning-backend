@@ -1,0 +1,223 @@
+{
+  "id": "cca7b74b-fd16-4d3d-add5-206e8cf01e68",
+  "organizationId": "00000000-0000-0000-0000-000000000001",
+  "jobId": "a8875d14-35f3-4add-8406-c1b87667e694",
+  "step": "SCRIPT",
+  "requestedBy": "09e9438a-9dc8-443a-9317-7579eb685309",
+  "courseId": "ecd06f21-f642-45a3-b610-e23c9bb2e4a7",
+  "unitId": null,
+  "versionId": null,
+  "objective": "Write the script of a 60-second video on «Administración de anuncios» from the sources of its brief",
+  "inputs": {
+    "fps": 30,
+    "level": "INICIAL",
+    "topic": "Administración de anuncios",
+    "briefId": "9322e869-79b3-4896-8b44-5bbd2f92214c",
+    "sources": ["wasichai/elearning-backend@9a2ec14acab58aba35000842c6e2087a3d0399cb:docs/ai/evaluations/demo-unit/fuente/manual.adoc"],
+    "audience": "Personal administrativo",
+    "language": "es",
+    "versionId": "8fe8a79e-0701-4019-8605-ea938989ce77",
+    "objectives": "Publicar un anuncio\nRetirarlo",
+    "resolution": "1280x720",
+    "targetSeconds": 60
+  },
+  "sources": [
+    {
+      "ref": "wasichai/elearning-backend@9a2ec14acab58aba35000842c6e2087a3d0399cb:docs/ai/evaluations/demo-unit/fuente/manual.adoc",
+      "sha256": "001a1f12ac4f7c89b58364df39f31c06afae8d62463e7dcf899cf592d835f3b7"
+    },
+    {
+      "ref": "wasichai/elearning-backend@9a2ec14acab58aba35000842c6e2087a3d0399cb:docs/ai/evaluations/demo-unit/fuente/capitulos/anuncios.adoc",
+      "sha256": "f2e4c8bdb2e97b2b48ecdee308b419610bb91ca6892975bbb89860559cbe969a"
+    }
+  ],
+  "generator": "MODEL",
+  "provider": "anthropic",
+  "model": "claude-sonnet-5-5",
+  "modelSettings": {
+    "maxTokens": 16000,
+    "temperature": null,
+    "effort": null
+  },
+  "promptVersion": "video-script@1",
+  "templateVersion": "video-script@1",
+  "idempotencyKey": "SCRIPT:969da9a5e5bf4f46a638d4f64d1fec99ae5eee6a1692f88c96ea9a726252e37d",
+  "attempt": 1,
+  "status": "SUCCEEDED",
+  "output": {
+    "title": "Administración de anuncios",
+    "sections": [
+      {
+        "id": "s01",
+        "slide": {
+          "code": null,
+          "kind": "COVER",
+          "title": "Administración de anuncios",
+          "bullets": [],
+          "message": null,
+          "language": null,
+          "subtitle": "Publicar y retirar anuncios"
+        },
+        "title": "Introducción",
+        "traces": [
+          "wasichai/elearning-backend@9a2ec14acab58aba35000842c6e2087a3d0399cb:docs/ai/evaluations/demo-unit/fuente/capitulos/anuncios.adoc#_publicar_un_anuncio"
+        ],
+        "seconds": 8,
+        "captions": [
+          {
+            "to": 4.0,
+            "from": 0.0,
+            "text": "En este vídeo aprenderás a publicar un anuncio"
+          },
+          {
+            "to": 8.0,
+            "from": 4.0,
+            "text": "y a retirarlo del tablón."
+          }
+        ],
+        "narration": "En este vídeo aprenderás a publicar un anuncio y a retirarlo del tablón."
+      },
+      {
+        "id": "s02",
+        "slide": {
+          "code": null,
+          "kind": "BULLETS",
+          "title": "Publicar un anuncio",
+          "bullets": ["Abrir el panel de anuncios", "Escribir el título y el texto", "Elegir a quién va dirigido", "Pulsar Publicar"],
+          "message": null,
+          "language": null,
+          "subtitle": null
+        },
+        "title": "Publicar un anuncio",
+        "traces": [
+          "wasichai/elearning-backend@9a2ec14acab58aba35000842c6e2087a3d0399cb:docs/ai/evaluations/demo-unit/fuente/capitulos/anuncios.adoc#_publicar_un_anuncio"
+        ],
+        "seconds": 22,
+        "captions": [
+          {
+            "to": 6.0,
+            "from": 0.0,
+            "text": "Un anuncio llega a toda la organización en cuanto se publica,"
+          },
+          {
+            "to": 10.0,
+            "from": 6.0,
+            "text": "y queda en el tablón hasta que alguien lo retira."
+          },
+          {
+            "to": 13.0,
+            "from": 10.0,
+            "text": "Para publicarlo, abre el panel de anuncios."
+          },
+          {
+            "to": 16.0,
+            "from": 13.0,
+            "text": "Escribe el título y el texto."
+          },
+          {
+            "to": 19.0,
+            "from": 16.0,
+            "text": "Elige a quién va dirigido."
+          },
+          {
+            "to": 22.0,
+            "from": 19.0,
+            "text": "Y por último, pulsa Publicar."
+          }
+        ],
+        "narration": "Un anuncio llega a toda la organización en cuanto se publica, y queda en el tablón hasta que alguien lo retira. Para publicarlo, abre el panel de anuncios. Escribe el título y el texto. Elige a quién va dirigido. Y por último, pulsa Publicar."
+      },
+      {
+        "id": "s03",
+        "slide": {
+          "code": null,
+          "kind": "BULLETS",
+          "title": "Retirar un anuncio",
+          "bullets": ["Abrir el anuncio en el tablón", "Pulsar Retirar", "Confirmar la retirada"],
+          "message": null,
+          "language": null,
+          "subtitle": null
+        },
+        "title": "Retirar un anuncio",
+        "traces": [
+          "wasichai/elearning-backend@9a2ec14acab58aba35000842c6e2087a3d0399cb:docs/ai/evaluations/demo-unit/fuente/capitulos/anuncios.adoc#_retirar_un_anuncio"
+        ],
+        "seconds": 22,
+        "captions": [
+          {
+            "to": 6.0,
+            "from": 0.0,
+            "text": "Un anuncio retirado deja de verse en el tablón,"
+          },
+          {
+            "to": 11.0,
+            "from": 6.0,
+            "text": "pero queda en el historial con la fecha y la persona que lo retiró."
+          },
+          {
+            "to": 15.0,
+            "from": 11.0,
+            "text": "Para retirarlo, abre el anuncio en el tablón,"
+          },
+          {
+            "to": 22.0,
+            "from": 15.0,
+            "text": "pulsa Retirar y confirma la retirada."
+          }
+        ],
+        "narration": "Un anuncio retirado deja de verse en el tablón, pero queda en el historial con la fecha y la persona que lo retiró. Para retirarlo, abre el anuncio en el tablón, pulsa Retirar y confirma la retirada."
+      },
+      {
+        "id": "s04",
+        "slide": {
+          "code": null,
+          "kind": "CLOSING",
+          "title": "Resumen",
+          "bullets": [],
+          "message": "Publicar llega a toda la organización; retirar lo quita del tablón y lo guarda en el historial.",
+          "language": null,
+          "subtitle": null
+        },
+        "title": "Cierre",
+        "traces": [
+          "wasichai/elearning-backend@9a2ec14acab58aba35000842c6e2087a3d0399cb:docs/ai/evaluations/demo-unit/fuente/capitulos/anuncios.adoc#_publicar_un_anuncio",
+          "wasichai/elearning-backend@9a2ec14acab58aba35000842c6e2087a3d0399cb:docs/ai/evaluations/demo-unit/fuente/capitulos/anuncios.adoc#_retirar_un_anuncio"
+        ],
+        "seconds": 8,
+        "captions": [
+          {
+            "to": 4.0,
+            "from": 0.0,
+            "text": "Recuerda: publicar llega a toda la organización,"
+          },
+          {
+            "to": 8.0,
+            "from": 4.0,
+            "text": "y retirar lo quita del tablón pero lo guarda en el historial."
+          }
+        ],
+        "narration": "Recuerda: publicar llega a toda la organización, y retirar lo quita del tablón pero lo guarda en el historial."
+      }
+    ],
+    "objectives": ["Publicar un anuncio", "Retirarlo"]
+  },
+  "validations": {
+    "seconds": 60,
+    "sections": 4,
+    "violations": [],
+    "targetSeconds": 60
+  },
+  "error": null,
+  "inputTokens": 2290,
+  "outputTokens": 1661,
+  "cost": {
+    "amount": 0.02119,
+    "currency": "USD",
+    "inputPerMillion": 2.0,
+    "outputPerMillion": 10.0,
+    "rateSince": "2026-11-29"
+  },
+  "startedAt": "2026-11-29T22:18:30.127659Z",
+  "finishedAt": "2026-11-29T22:18:39.610511Z",
+  "interventions": []
+}

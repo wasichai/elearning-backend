@@ -1,0 +1,43 @@
+{
+  "executionId": "8b2da253-3c01-4369-a02e-987b09c330a3",
+  "versionId": "f01f7965-fc5c-4d45-a9db-6113d61124c0",
+  "requestedBy": "28666a47-38ea-46dc-aacc-5e7e696816d7",
+  "validatedAt": "2026-11-29T22:16:15.250270Z",
+  "current": true,
+  "report": {
+    "units": 3,
+    "lessons": 8,
+    "blocking": false,
+    "problems": [
+      {
+        "kind": "UNASSESSED_OBJECTIVES",
+        "line": 0,
+        "field": "objetivos",
+        "detail": "El tablón de anuncios y su ciclo de vida",
+        "origin": "unidad:62607a2f-36e3-4b3f-a5ff-5e94353c9df8",
+        "category": "ALIGNMENT",
+        "severity": "WARNING"
+      }
+    ],
+    "validator": "draft-validator/1",
+    "versionId": "f01f7965-fc5c-4d45-a9db-6113d61124c0",
+    "contentHash": "ebb3bebf47aa357e3428bb7436be6883eab03c5b93e04cacd0b3c3c7ab28a473",
+    "evaluations": 3,
+    "problemCount": 1,
+    "problemsByCategory": { "LINKS": 0, "METADATA": 0, "ALIGNMENT": 1, "STRUCTURE": 0, "DUPLICATES": 0, "REFERENCES": 0, "ACCESSIBILITY": 0 },
+    "problemsBySeverity": { "WARNING": 1, "BLOCKING": 0 }
+  },
+  "opinion": {
+    "status": "FAILED",
+    "reason": null,
+    "executionId": null,
+    "provider": null,
+    "model": null,
+    "verdict": null,
+    "summary": null,
+    "findings": [],
+    "error": "The AI output is not valid: the model output does not match the expected type",
+    "blocking": false,
+    "kind": "OPINION"
+  }
+}

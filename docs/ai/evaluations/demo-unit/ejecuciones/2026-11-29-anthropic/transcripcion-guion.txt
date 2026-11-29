@@ -1,0 +1,12 @@
+Introducción
+En este vídeo aprenderás a publicar un anuncio y a retirarlo del tablón.
+
+Publicar un anuncio
+Un anuncio llega a toda la organización en cuanto se publica, y queda en el tablón hasta que alguien lo retira. Para publicarlo, abre el panel de anuncios. Escribe el título y el texto. Elige a quién va dirigido. Y por último, pulsa Publicar.
+
+Retirar un anuncio
+Un anuncio retirado deja de verse en el tablón, pero queda en el historial con la fecha y la persona que lo retiró. Para retirarlo, abre el anuncio en el tablón, pulsa Retirar y confirma la retirada.
+
+Cierre
+Recuerda: publicar llega a toda la organización, y retirar lo quita del tablón pero lo guarda en el historial.
+

@@ -1,0 +1,338 @@
+{
+  "id": "8d003528-db0b-4d74-985a-4cea9c28f76d",
+  "organizationId": "00000000-0000-0000-0000-000000000001",
+  "jobId": "6c3b595b-9a34-4710-99d4-582ffabbcc22",
+  "step": "LESSON_DRAFT",
+  "requestedBy": "09e9438a-9dc8-443a-9317-7579eb685309",
+  "courseId": "ecd06f21-f642-45a3-b610-e23c9bb2e4a7",
+  "unitId": null,
+  "versionId": null,
+  "objective": "Draft the lessons of the course «Administración de anuncios» from its design",
+  "inputs": {
+    "topic": "Administración de anuncios",
+    "briefId": "9322e869-79b3-4896-8b44-5bbd2f92214c",
+    "sources": ["wasichai/elearning-backend@9a2ec14acab58aba35000842c6e2087a3d0399cb:docs/ai/evaluations/demo-unit/fuente/manual.adoc"],
+    "language": "es",
+    "designExecutionId": "dc5789f9-d9ec-40be-89c0-25819535a74c",
+    "analysisExecutionId": "c7ed20c2-0b5b-4950-8ffc-e298abcaf9b9"
+  },
+  "sources": [
+    {
+      "ref": "wasichai/elearning-backend@9a2ec14acab58aba35000842c6e2087a3d0399cb:docs/ai/evaluations/demo-unit/fuente/manual.adoc",
+      "sha256": "001a1f12ac4f7c89b58364df39f31c06afae8d62463e7dcf899cf592d835f3b7"
+    },
+    {
+      "ref": "wasichai/elearning-backend@9a2ec14acab58aba35000842c6e2087a3d0399cb:docs/ai/evaluations/demo-unit/fuente/capitulos/anuncios.adoc",
+      "sha256": "f2e4c8bdb2e97b2b48ecdee308b419610bb91ca6892975bbb89860559cbe969a"
+    }
+  ],
+  "generator": "MODEL",
+  "provider": "anthropic",
+  "model": "claude-sonnet-5-5",
+  "modelSettings": {
+    "maxTokens": 16000,
+    "temperature": null,
+    "effort": null
+  },
+  "promptVersion": "lesson-draft@2",
+  "templateVersion": "lesson-draft@1",
+  "idempotencyKey": "LESSON_DRAFT:d10ccaac4d75b4b92e8b1ea85c423114631bd3093ebe48e6da9e9ee447974da6",
+  "attempt": 1,
+  "status": "SUCCEEDED",
+  "output": {
+    "load": {
+      "weeks": 3,
+      "weekly": {
+        "theory": 0.6667,
+        "practice": 0.4444,
+        "autonomous": 0.4444,
+        "supervised": 0.4444
+      }
+    },
+    "units": [
+      {
+        "title": "El tablón de anuncios y su ciclo de vida",
+        "lessons": [
+          {
+            "title": "El tablón de anuncios y cómo llega un anuncio a la organización",
+            "source": "wasichai/elearning-backend@9a2ec14acab58aba35000842c6e2087a3d0399cb:docs/ai/evaluations/demo-unit/fuente/capitulos/anuncios.adoc#_publicar_un_anuncio",
+            "summary": "Presenta qué es el tablón de anuncios, a quién llega un anuncio al publicarse y cuánto tiempo permanece visible.",
+            "asciidoc": "= El tablón de anuncios y cómo llega un anuncio a la organización\n:lang: es\n\nPresenta qué es el tablón de anuncios, a quién llega un anuncio al publicarse y cuánto tiempo permanece visible.\n\n== Objetivo\n\nExplicar qué es el tablón de anuncios, a quién llega un anuncio al publicarse y hasta cuándo permanece visible.\n\n== El tablón de anuncios\n\nEl tablón de anuncios es el lugar donde se muestran los anuncios publicados. Quien publica un anuncio lo deja en el tablón para que la organización pueda verlo.\n\n== Alcance de un anuncio\n\nUn anuncio llega a toda la organización en cuanto se publica. No hay que hacer nada más para que el anuncio se difunda: la publicación es el momento en que se entrega.\n\n== Permanencia en el tablón\n\nUn anuncio queda en el tablón hasta que alguien lo retira. Es decir, no desaparece por sí solo: si nadie lo retira, sigue visible.\n\n== Ciclo de vida resumido\n\n* *Publicado*: el anuncio llega a toda la organización.\n* *Visible*: el anuncio permanece en el tablón hasta que alguien lo retira.\n* *Retirado*: el anuncio deja de verse en el tablón.\n\n== Ejemplo\n\nUn aviso sobre un cambio de horario se publica el lunes. Llega a toda la organización ese mismo momento y sigue en el tablón durante semanas, hasta que una persona decide retirarlo.\n\n== Verificación\n\n* Describe con tus palabras qué es el tablón de anuncios.\n* Indica a quién llega un anuncio en cuanto se publica.\n* Explica hasta cuándo permanece un anuncio en el tablón.\n\nFuente: `wasichai/elearning-backend@9a2ec14acab58aba35000842c6e2087a3d0399cb:docs/ai/evaluations/demo-unit/fuente/capitulos/anuncios.adoc#_publicar_un_anuncio`\n",
+            "objective": "Explicar qué es el tablón de anuncios, a quién llega un anuncio al publicarse y hasta cuándo permanece visible.",
+            "durationMinutes": 15
+          },
+          {
+            "title": "Qué ocurre al retirar un anuncio: el historial",
+            "source": "wasichai/elearning-backend@9a2ec14acab58aba35000842c6e2087a3d0399cb:docs/ai/evaluations/demo-unit/fuente/capitulos/anuncios.adoc#_retirar_un_anuncio",
+            "summary": "Explica el estado de retirado de un anuncio y la información que conserva el historial de anuncios retirados.",
+            "asciidoc": "= Qué ocurre al retirar un anuncio: el historial\n:lang: es\n\nExplica el estado de retirado de un anuncio y la información que conserva el historial de anuncios retirados.\n\n== Objetivo\n\nDescribir qué ocurre con un anuncio al retirarlo y qué datos conserva el historial de anuncios retirados.\n\n== Un anuncio retirado\n\nUn anuncio retirado deja de verse en el tablón. Es el último estado de su ciclo de vida: publicado, visible y retirado.\n\n== El historial de anuncios retirados\n\nAunque el anuncio ya no se vea en el tablón, no se pierde el rastro: queda en el historial. Para cada anuncio retirado, el historial conserva:\n\n* La *fecha* de la retirada.\n* La *persona* que lo retiró.\n\n== Tablón e historial: diferencias\n\n[cols=\"1,2,2\"]\n|===\n|Lugar |Qué muestra |Cuándo aparece el anuncio\n\n|Tablón\n|Los anuncios publicados que siguen visibles\n|Desde que se publica hasta que alguien lo retira\n\n|Historial\n|Los anuncios retirados con fecha y persona\n|Desde que se retira\n|===\n\n== Recorrido guiado\n\nEn el entorno de práctica, explora el tablón e identifica los anuncios visibles. Después abre el historial e identifica, en un anuncio retirado, la fecha y la persona que lo retiró.\n\n== Verificación\n\n* Indica qué sucede en el tablón cuando se retira un anuncio.\n* Nombra los dos datos que el historial conserva de un anuncio retirado.\n* Explica la diferencia entre lo que muestra el tablón y lo que muestra el historial.\n\nFuente: `wasichai/elearning-backend@9a2ec14acab58aba35000842c6e2087a3d0399cb:docs/ai/evaluations/demo-unit/fuente/capitulos/anuncios.adoc#_retirar_un_anuncio`\n",
+            "objective": "Describir qué ocurre con un anuncio al retirarlo y qué datos conserva el historial de anuncios retirados.",
+            "durationMinutes": 15
+          }
+        ],
+        "summary": "Introducción al tablón de anuncios, a cómo llega un anuncio a la organización y a qué sucede cuando se retira.",
+        "objectives": ["Explicar qué es el tablón de anuncios y qué ocurre con un anuncio durante su ciclo de vida (publicado, visible, retirado)."],
+        "assessments": []
+      },
+      {
+        "title": "Publicar un anuncio",
+        "lessons": [
+          {
+            "title": "Procedimiento para publicar un anuncio",
+            "source": "wasichai/elearning-backend@9a2ec14acab58aba35000842c6e2087a3d0399cb:docs/ai/evaluations/demo-unit/fuente/capitulos/anuncios.adoc#_publicar_un_anuncio",
+            "summary": "Los cuatro pasos para publicar un anuncio y cómo comprobar que aparece en el tablón.",
+            "asciidoc": "= Procedimiento para publicar un anuncio\n:lang: es\n\nLos cuatro pasos para publicar un anuncio y cómo comprobar que aparece en el tablón.\n\n== Objetivo\n\nPublicar un anuncio en el tablón siguiendo los cuatro pasos del procedimiento.\n\n== Antes de empezar\n\nUn anuncio llega a toda la organización en cuanto se publica y queda en el tablón hasta que alguien lo retira. Por eso conviene revisar el contenido antes de pulsar Publicar.\n\n== Los cuatro pasos\n\n. Abrir el panel de anuncios.\n. Escribir el título y el texto del anuncio.\n. Elegir a quién va dirigido.\n. Pulsar Publicar.\n\n== Revisar antes de publicar\n\nAntes del último paso, comprueba que:\n\n* El título es claro.\n* El texto es correcto y completo.\n* Los destinatarios elegidos son los adecuados.\n\n== Comprobar el resultado\n\nTras pulsar Publicar, busca el anuncio en el tablón y verifica que se ve con el título, el texto y los destinatarios que indicaste.\n\n== Práctica sugerida\n\nEn el entorno de práctica, publica varios anuncios de prueba con distintos destinatarios y comprueba cada uno en el tablón. Después publica uno sin ayuda y revisa los errores con el docente.\n\n== Verificación\n\n* Enumera en orden los cuatro pasos para publicar un anuncio.\n* Publica un anuncio de prueba en el entorno de práctica y comprueba que aparece en el tablón con el título, el texto y los destinatarios correctos.\n* Explica por qué conviene revisar el anuncio antes de pulsar Publicar.\n\nFuente: `wasichai/elearning-backend@9a2ec14acab58aba35000842c6e2087a3d0399cb:docs/ai/evaluations/demo-unit/fuente/capitulos/anuncios.adoc#_publicar_un_anuncio`\n",
+            "objective": "Publicar un anuncio en el tablón siguiendo los cuatro pasos del procedimiento.",
+            "durationMinutes": 25
+          }
+        ],
+        "summary": "Aprendizaje y práctica del procedimiento para publicar un anuncio paso a paso.",
+        "objectives": [
+          "Publicar un anuncio en el tablón siguiendo el procedimiento completo: abrir el panel de anuncios, escribir título y texto, elegir destinatarios y pulsar Publicar."
+        ],
+        "assessments": [
+          {
+            "kind": "PRACTICAL",
+            "title": "Práctica de publicación de un anuncio",
+            "source": "wasichai/elearning-backend@9a2ec14acab58aba35000842c6e2087a3d0399cb:docs/ai/evaluations/demo-unit/fuente/capitulos/anuncios.adoc#_publicar_un_anuncio",
+            "summary": "En el entorno de práctica, la persona participante publica un anuncio con título, texto y destinatarios indicados, siguiendo los cuatro pasos, y la persona evaluadora comprueba el resultado en el tablón.",
+            "outcomes": ["O1"],
+            "objective": "Publicar un anuncio en el tablón siguiendo el procedimiento completo: abrir el panel de anuncios, escribir título y texto, elegir destinatarios y pulsar Publicar.",
+            "questions": [
+              {
+                "type": "ABIERTA",
+                "points": 50,
+                "options": [],
+                "statement": "Describe, en orden, los pasos que has seguido para publicar el anuncio de prueba y explica cómo has comprobado que aparece en el tablón con el título, el texto y los destinatarios correctos."
+              },
+              {
+                "type": "UNICA",
+                "points": 25,
+                "options": [
+                  {
+                    "text": "Abrir el panel de anuncios."
+                  },
+                  {
+                    "text": "Pulsar Publicar."
+                  },
+                  {
+                    "text": "Elegir a quién va dirigido."
+                  }
+                ],
+                "statement": "¿Cuál es el primer paso del procedimiento para publicar un anuncio?"
+              },
+              {
+                "type": "UNICA",
+                "points": 25,
+                "options": [
+                  {
+                    "text": "Pulsar Publicar."
+                  },
+                  {
+                    "text": "Escribir el título y el texto."
+                  },
+                  {
+                    "text": "Abrir el panel de anuncios."
+                  }
+                ],
+                "statement": "¿Qué paso se realiza justo después de elegir a quién va dirigido el anuncio?"
+              }
+            ],
+            "instructions": "En el entorno de práctica, publica un anuncio con el título, el texto y los destinatarios que te indique la persona evaluadora, siguiendo los cuatro pasos del procedimiento. Responde después a las preguntas.",
+            "durationMinutes": 20
+          }
+        ]
+      },
+      {
+        "title": "Retirar un anuncio y consultar el historial",
+        "lessons": [
+          {
+            "title": "Procedimiento para retirar un anuncio",
+            "source": "wasichai/elearning-backend@9a2ec14acab58aba35000842c6e2087a3d0399cb:docs/ai/evaluations/demo-unit/fuente/capitulos/anuncios.adoc#_retirar_un_anuncio",
+            "summary": "Los tres pasos para retirar un anuncio y cómo comprobar que deja de verse en el tablón.",
+            "asciidoc": "= Procedimiento para retirar un anuncio\n:lang: es\n\nLos tres pasos para retirar un anuncio y cómo comprobar que deja de verse en el tablón.\n\n== Objetivo\n\nRetirar un anuncio publicado siguiendo los tres pasos del procedimiento y comprobar que deja de verse en el tablón.\n\n== Cuándo retirar un anuncio\n\nUn anuncio permanece en el tablón hasta que alguien lo retira. Cuando ya no deba mostrarse, hay que retirarlo.\n\n== Los tres pasos\n\n. Abrir el anuncio en el tablón.\n. Pulsar Retirar.\n. Confirmar la retirada.\n\nEl último paso es importante: sin confirmar, la retirada no se completa.\n\n== Comprobar el resultado\n\nUn anuncio retirado deja de verse en el tablón. Después de confirmar, revisa el tablón y verifica que el anuncio ya no aparece.\n\n== Práctica sugerida\n\nEn el entorno de práctica, retira los anuncios de prueba que publicaste antes y comprueba que desaparecen del tablón.\n\n== Verificación\n\n* Enumera en orden los tres pasos para retirar un anuncio.\n* Retira un anuncio de prueba y comprueba que ya no se ve en el tablón.\n* Indica qué paso completa la retirada.\n\nFuente: `wasichai/elearning-backend@9a2ec14acab58aba35000842c6e2087a3d0399cb:docs/ai/evaluations/demo-unit/fuente/capitulos/anuncios.adoc#_retirar_un_anuncio`\n",
+            "objective": "Retirar un anuncio publicado siguiendo los tres pasos del procedimiento y comprobar que deja de verse en el tablón.",
+            "durationMinutes": 20
+          },
+          {
+            "title": "Consultar el historial de anuncios retirados",
+            "source": "wasichai/elearning-backend@9a2ec14acab58aba35000842c6e2087a3d0399cb:docs/ai/evaluations/demo-unit/fuente/capitulos/anuncios.adoc#_retirar_un_anuncio",
+            "summary": "Cómo localizar un anuncio retirado en el historial e identificar la fecha y la persona que lo retiró.",
+            "asciidoc": "= Consultar el historial de anuncios retirados\n:lang: es\n\nCómo localizar un anuncio retirado en el historial e identificar la fecha y la persona que lo retiró.\n\n== Objetivo\n\nLocalizar un anuncio retirado en el historial e identificar la fecha de retirada y la persona que lo retiró.\n\n== Qué guarda el historial\n\nUn anuncio retirado deja de verse en el tablón, pero queda en el historial con la fecha y la persona que lo retiró.\n\n== Cómo consultarlo\n\n. Retira un anuncio siguiendo el procedimiento.\n. Abre el historial de anuncios retirados.\n. Localiza el anuncio que acabas de retirar.\n. Lee la fecha de retirada y la persona que lo retiró.\n\n== Ficha de registro\n\nPara el ciclo completo autónomo, anota en una ficha:\n\n* El título del anuncio.\n* La fecha que figura en el historial.\n* La persona que figura en el historial.\n\n== Ciclo completo\n\nPublica un anuncio, retíralo y consulta el historial. Los datos de la ficha deben coincidir con lo que muestra el historial.\n\n== Verificación\n\n* Localiza en el historial un anuncio retirado.\n* Indica la fecha de retirada y la persona que lo retiró.\n* Completa una ficha con los datos del historial tras realizar el ciclo completo.\n\nFuente: `wasichai/elearning-backend@9a2ec14acab58aba35000842c6e2087a3d0399cb:docs/ai/evaluations/demo-unit/fuente/capitulos/anuncios.adoc#_retirar_un_anuncio`\n",
+            "objective": "Localizar un anuncio retirado en el historial e identificar la fecha de retirada y la persona que lo retiró.",
+            "durationMinutes": 20
+          }
+        ],
+        "summary": "Aprendizaje y práctica del procedimiento para retirar un anuncio y consulta del historial de retirados.",
+        "objectives": [
+          "Retirar un anuncio publicado siguiendo el procedimiento: abrirlo en el tablón, pulsar Retirar y confirmar la retirada.",
+          "Localizar en el historial de anuncios retirados un anuncio retirado e identificar la fecha de retirada y la persona que lo retiró."
+        ],
+        "assessments": [
+          {
+            "kind": "QUIZ",
+            "title": "Cuestionario sobre el tablón y el ciclo de vida del anuncio",
+            "source": "wasichai/elearning-backend@9a2ec14acab58aba35000842c6e2087a3d0399cb:docs/ai/evaluations/demo-unit/fuente/capitulos/anuncios.adoc#_retirar_un_anuncio",
+            "summary": "Preguntas breves sobre qué es el tablón, cuánto permanece un anuncio visible, a quién llega al publicarse y qué información conserva el historial.",
+            "outcomes": ["O3", "O4"],
+            "objective": "Explicar qué es el tablón de anuncios y qué ocurre con un anuncio durante su ciclo de vida (publicado, visible, retirado).\nLocalizar en el historial de anuncios retirados un anuncio retirado e identificar la fecha de retirada y la persona que lo retiró.",
+            "questions": [
+              {
+                "type": "UNICA",
+                "points": 20,
+                "options": [
+                  {
+                    "text": "Hasta que alguien lo retira."
+                  },
+                  {
+                    "text": "Durante un día desde que se publica."
+                  },
+                  {
+                    "text": "Hasta que se publica otro anuncio."
+                  }
+                ],
+                "statement": "¿Hasta cuándo permanece un anuncio visible en el tablón?"
+              },
+              {
+                "type": "UNICA",
+                "points": 20,
+                "options": [
+                  {
+                    "text": "A toda la organización."
+                  },
+                  {
+                    "text": "Solo a quien lo escribió."
+                  },
+                  {
+                    "text": "Solo a quien lo retira."
+                  }
+                ],
+                "statement": "¿A quién llega un anuncio en cuanto se publica?"
+              },
+              {
+                "type": "VERDADERO_FALSO",
+                "points": 20,
+                "options": [
+                  {
+                    "text": "Verdadero"
+                  },
+                  {
+                    "text": "Falso"
+                  }
+                ],
+                "statement": "Un anuncio retirado sigue viéndose en el tablón."
+              },
+              {
+                "type": "MULTIPLE",
+                "points": 20,
+                "options": [
+                  {
+                    "text": "La fecha de la retirada."
+                  },
+                  {
+                    "text": "La persona que lo retiró."
+                  },
+                  {
+                    "text": "El número de personas que lo leyeron."
+                  }
+                ],
+                "statement": "¿Qué datos de un anuncio retirado quedan en el historial?"
+              },
+              {
+                "type": "CORTA",
+                "points": 20,
+                "options": [],
+                "statement": "¿Cómo se llama el lugar donde queda registrado un anuncio retirado con su fecha de retirada y la persona que lo retiró?"
+              }
+            ],
+            "instructions": "Responde a las preguntas sobre el tablón de anuncios y su ciclo de vida. Lee cada enunciado con atención. Necesitas al menos un 70 % de respuestas correctas para aprobar.",
+            "durationMinutes": 15
+          },
+          {
+            "kind": "PRACTICAL",
+            "title": "Práctica de retirada y consulta del historial",
+            "source": "wasichai/elearning-backend@9a2ec14acab58aba35000842c6e2087a3d0399cb:docs/ai/evaluations/demo-unit/fuente/capitulos/anuncios.adoc#_retirar_un_anuncio",
+            "summary": "La persona participante retira un anuncio indicado, verifica que ya no aparece en el tablón y localiza en el historial la fecha y la persona que lo retiró.",
+            "outcomes": ["O2", "O4"],
+            "objective": "Retirar un anuncio publicado siguiendo el procedimiento: abrirlo en el tablón, pulsar Retirar y confirmar la retirada.\nLocalizar en el historial de anuncios retirados un anuncio retirado e identificar la fecha de retirada y la persona que lo retiró.",
+            "questions": [
+              {
+                "type": "ABIERTA",
+                "points": 40,
+                "options": [],
+                "statement": "Describe los pasos que has seguido para retirar el anuncio y cómo has comprobado que ya no se ve en el tablón."
+              },
+              {
+                "type": "CORTA",
+                "points": 20,
+                "options": [],
+                "statement": "¿Qué paso final del procedimiento de retirada es necesario para completarla después de pulsar Retirar?"
+              },
+              {
+                "type": "ABIERTA",
+                "points": 40,
+                "options": [],
+                "statement": "Indica la fecha de retirada y la persona que lo retiró tal como figuran en el historial para el anuncio que has retirado."
+              }
+            ],
+            "instructions": "En el entorno de práctica, retira el anuncio que te indique la persona evaluadora, comprueba que ya no aparece en el tablón y localiza su registro en el historial. Responde después a las preguntas.",
+            "durationMinutes": 20
+          }
+        ]
+      }
+    ],
+    "outcomes": [
+      "O1. Publicar un anuncio en el tablón siguiendo el procedimiento completo: abrir el panel de anuncios, escribir título y texto, elegir destinatarios y pulsar Publicar.",
+      "O2. Retirar un anuncio publicado siguiendo el procedimiento: abrirlo en el tablón, pulsar Retirar y confirmar la retirada.",
+      "O3. Explicar qué es el tablón de anuncios y qué ocurre con un anuncio durante su ciclo de vida (publicado, visible, retirado).",
+      "O4. Localizar en el historial de anuncios retirados un anuncio retirado e identificar la fecha de retirada y la persona que lo retiró."
+    ],
+    "template": "lesson-draft@1",
+    "versionId": "f01f7965-fc5c-4d45-a9db-6113d61124c0",
+    "versionNumber": 1,
+    "assessmentSystem": [
+      "Cuestionario sobre el tablón y el ciclo de vida del anuncio (O3, O4)",
+      "Práctica de publicación de un anuncio (O1)",
+      "Práctica de retirada y consulta del historial (O2, O4)",
+      "Completar correctamente la práctica de publicación (O1) con los cuatro pasos del procedimiento.",
+      "Completar correctamente la práctica de retirada (O2) incluyendo la confirmación.",
+      "Obtener al menos un 70 % de respuestas correctas en el cuestionario.",
+      "Identificar correctamente la fecha y la persona que retiró un anuncio en el historial (O4)."
+    ]
+  },
+  "validations": {
+    "units": 3,
+    "lessons": 5,
+    "problems": [],
+    "discarded": [],
+    "questions": 11,
+    "assessments": 3,
+    "linksToReview": []
+  },
+  "error": null,
+  "inputTokens": 4890,
+  "outputTokens": 5126,
+  "cost": {
+    "amount": 0.06104,
+    "currency": "USD",
+    "inputPerMillion": 2.0,
+    "outputPerMillion": 10.0,
+    "rateSince": "2026-11-29"
+  },
+  "startedAt": "2026-11-29T22:13:23.176742Z",
+  "finishedAt": "2026-11-29T22:14:14.704208Z",
+  "interventions": [
+    {
+      "userId": "09e9438a-9dc8-443a-9317-7579eb685309",
+      "kind": "EDITED",
+      "at": "2026-11-29T22:15:51.804275Z",
+      "note": "evaluacion 220c05e9-bc95-44bb-8952-3f1ff793541d: instrucciones"
+    },
+    {
+      "userId": "28666a47-38ea-46dc-aacc-5e7e696816d7",
+      "kind": "ACCEPTED",
+      "at": "2026-11-29T22:17:54.878963Z",
+      "note": "review decision: APROBADA"
+    }
+  ]
+}

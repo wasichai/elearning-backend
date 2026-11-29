@@ -1,0 +1,80 @@
+{
+  "id": "8b2da253-3c01-4369-a02e-987b09c330a3",
+  "organizationId": "00000000-0000-0000-0000-000000000001",
+  "jobId": "46c2c91e-bb6a-4cd2-a352-4ae90b1379db",
+  "step": "VALIDATION",
+  "requestedBy": "28666a47-38ea-46dc-aacc-5e7e696816d7",
+  "courseId": "ecd06f21-f642-45a3-b610-e23c9bb2e4a7",
+  "unitId": null,
+  "versionId": "f01f7965-fc5c-4d45-a9db-6113d61124c0",
+  "objective": "Validate by code the draft course version f01f7965-fc5c-4d45-a9db-6113d61124c0 (RF-IA-05)",
+  "inputs": {
+    "versionId": "f01f7965-fc5c-4d45-a9db-6113d61124c0",
+    "contentHash": "ebb3bebf47aa357e3428bb7436be6883eab03c5b93e04cacd0b3c3c7ab28a473"
+  },
+  "sources": [],
+  "generator": "DETERMINISTIC",
+  "provider": null,
+  "model": null,
+  "modelSettings": null,
+  "promptVersion": "draft-validator/1",
+  "templateVersion": "draft-validator/1",
+  "idempotencyKey": "validation:f01f7965-fc5c-4d45-a9db-6113d61124c0:ebb3bebf47aa357e3428bb7436be6883eab03c5b93e04cacd0b3c3c7ab28a473",
+  "attempt": 1,
+  "status": "SUCCEEDED",
+  "output": {
+    "blocking": false,
+    "problemCount": 1,
+    "consistencyReview": {
+      "key": "CONSISTENCY_REVIEW:1a0fdcad029a77e73d19aefad42cc302c2d2e2e8b2a34d354b05a67fb87d3ffc",
+      "jobId": "311c56dd-ad3f-4a5e-943f-efd00590d627",
+      "reason": null,
+      "status": "PENDING"
+    },
+    "problemsBySeverity": {
+      "WARNING": 1,
+      "BLOCKING": 0
+    }
+  },
+  "validations": {
+    "units": 3,
+    "lessons": 8,
+    "blocking": false,
+    "problems": [
+      {
+        "kind": "UNASSESSED_OBJECTIVES",
+        "line": 0,
+        "field": "objetivos",
+        "detail": "El tablón de anuncios y su ciclo de vida",
+        "origin": "unidad:62607a2f-36e3-4b3f-a5ff-5e94353c9df8",
+        "category": "ALIGNMENT",
+        "severity": "WARNING"
+      }
+    ],
+    "validator": "draft-validator/1",
+    "versionId": "f01f7965-fc5c-4d45-a9db-6113d61124c0",
+    "contentHash": "ebb3bebf47aa357e3428bb7436be6883eab03c5b93e04cacd0b3c3c7ab28a473",
+    "evaluations": 3,
+    "problemCount": 1,
+    "problemsByCategory": {
+      "LINKS": 0,
+      "METADATA": 0,
+      "ALIGNMENT": 1,
+      "STRUCTURE": 0,
+      "DUPLICATES": 0,
+      "REFERENCES": 0,
+      "ACCESSIBILITY": 0
+    },
+    "problemsBySeverity": {
+      "WARNING": 1,
+      "BLOCKING": 0
+    }
+  },
+  "error": null,
+  "inputTokens": null,
+  "outputTokens": null,
+  "cost": null,
+  "startedAt": "2026-11-29T22:16:14.639931Z",
+  "finishedAt": "2026-11-29T22:16:15.250270Z",
+  "interventions": []
+}

@@ -1,0 +1,295 @@
+{
+  "id": "dc5789f9-d9ec-40be-89c0-25819535a74c",
+  "organizationId": "00000000-0000-0000-0000-000000000001",
+  "jobId": "2a806535-73f1-443f-8707-36669df04a06",
+  "step": "COURSE_DESIGN",
+  "requestedBy": "09e9438a-9dc8-443a-9317-7579eb685309",
+  "courseId": "ecd06f21-f642-45a3-b610-e23c9bb2e4a7",
+  "unitId": null,
+  "versionId": null,
+  "objective": "Design the course «Administración de anuncios» from the analysis of its sources",
+  "inputs": {
+    "hours": 6,
+    "level": "INICIAL",
+    "topic": "Administración de anuncios",
+    "briefId": "9322e869-79b3-4896-8b44-5bbd2f92214c",
+    "audience": "Personal administrativo",
+    "language": "es",
+    "objectives": "Publicar un anuncio\nRetirarlo",
+    "analysisExecutionId": "c7ed20c2-0b5b-4950-8ffc-e298abcaf9b9"
+  },
+  "sources": [
+    {
+      "ref": "wasichai/elearning-backend@9a2ec14acab58aba35000842c6e2087a3d0399cb:docs/ai/evaluations/demo-unit/fuente/manual.adoc",
+      "sha256": "001a1f12ac4f7c89b58364df39f31c06afae8d62463e7dcf899cf592d835f3b7"
+    },
+    {
+      "ref": "wasichai/elearning-backend@9a2ec14acab58aba35000842c6e2087a3d0399cb:docs/ai/evaluations/demo-unit/fuente/capitulos/anuncios.adoc",
+      "sha256": "f2e4c8bdb2e97b2b48ecdee308b419610bb91ca6892975bbb89860559cbe969a"
+    }
+  ],
+  "generator": "MODEL",
+  "provider": "anthropic",
+  "model": "claude-sonnet-5-5",
+  "modelSettings": {
+    "maxTokens": 12000,
+    "temperature": null,
+    "effort": null
+  },
+  "promptVersion": "course-design@1",
+  "templateVersion": "course-design@1",
+  "idempotencyKey": "COURSE_DESIGN:b193ca31acfde4fc89ccb646001fe4b057145e5eebfcde2b9fbc420f10fae548",
+  "attempt": 1,
+  "status": "SUCCEEDED",
+  "output": {
+    "design": {
+      "units": [
+        {
+          "title": "El tablón de anuncios y su ciclo de vida",
+          "topics": [
+            "Qué es el tablón de anuncios",
+            "Un anuncio permanece visible hasta que alguien lo retira",
+            "Alcance de un anuncio: llega a toda la organización al publicarse",
+            "Historial de anuncios retirados"
+          ],
+          "summary": "Introducción al tablón de anuncios, a cómo llega un anuncio a la organización y a qué sucede cuando se retira.",
+          "outcomes": ["O3"],
+          "readings": [
+            {
+              "title": "Tablón de anuncios",
+              "source": "wasichai/elearning-backend@9a2ec14acab58aba35000842c6e2087a3d0399cb:docs/ai/evaluations/demo-unit/fuente/capitulos/anuncios.adoc#_publicar_un_anuncio"
+            },
+            {
+              "title": "Historial de anuncios retirados",
+              "source": "wasichai/elearning-backend@9a2ec14acab58aba35000842c6e2087a3d0399cb:docs/ai/evaluations/demo-unit/fuente/capitulos/anuncios.adoc#_retirar_un_anuncio"
+            }
+          ],
+          "activities": [
+            {
+              "kind": "THEORY",
+              "title": "Presentación del tablón y del ciclo de vida del anuncio",
+              "description": "Exposición breve con ejemplos sobre qué es el tablón, cuánto tiempo permanece un anuncio y qué ocurre al retirarlo."
+            },
+            {
+              "kind": "SUPERVISED",
+              "title": "Recorrido guiado por el tablón",
+              "description": "Con acompañamiento del docente, la persona participante explora el tablón y el historial en el entorno de práctica e identifica los elementos de cada uno."
+            },
+            {
+              "kind": "AUTONOMOUS",
+              "title": "Cuestionario de repaso",
+              "description": "Autoevaluación de preguntas cortas sobre el tablón y el ciclo de vida de un anuncio."
+            }
+          ]
+        },
+        {
+          "title": "Publicar un anuncio",
+          "topics": [
+            "Abrir el panel de anuncios",
+            "Escribir el título y el texto",
+            "Elegir a quién va dirigido",
+            "Pulsar Publicar y comprobar el resultado en el tablón"
+          ],
+          "summary": "Aprendizaje y práctica del procedimiento para publicar un anuncio paso a paso.",
+          "outcomes": ["O1"],
+          "readings": [
+            {
+              "title": "Procedimiento: Publicar un anuncio",
+              "source": "wasichai/elearning-backend@9a2ec14acab58aba35000842c6e2087a3d0399cb:docs/ai/evaluations/demo-unit/fuente/capitulos/anuncios.adoc#_publicar_un_anuncio"
+            }
+          ],
+          "activities": [
+            {
+              "kind": "THEORY",
+              "title": "Demostración del procedimiento de publicación",
+              "description": "El docente muestra los cuatro pasos para publicar un anuncio y explica la importancia de revisar título, texto y destinatarios antes de publicar."
+            },
+            {
+              "kind": "PRACTICE",
+              "title": "Práctica de publicación",
+              "description": "Cada participante publica varios anuncios de prueba con distintos destinatarios y verifica que aparecen en el tablón."
+            },
+            {
+              "kind": "SUPERVISED",
+              "title": "Publicación supervisada",
+              "description": "Con retroalimentación del docente, la persona participante publica un anuncio sin ayuda y se corrigen los errores."
+            }
+          ]
+        },
+        {
+          "title": "Retirar un anuncio y consultar el historial",
+          "topics": [
+            "Abrir el anuncio en el tablón",
+            "Pulsar Retirar y confirmar la retirada",
+            "Comprobar que el anuncio deja de verse en el tablón",
+            "Consultar en el historial la fecha y la persona que retiró el anuncio"
+          ],
+          "summary": "Aprendizaje y práctica del procedimiento para retirar un anuncio y consulta del historial de retirados.",
+          "outcomes": ["O2", "O4"],
+          "readings": [
+            {
+              "title": "Procedimiento: Retirar un anuncio",
+              "source": "wasichai/elearning-backend@9a2ec14acab58aba35000842c6e2087a3d0399cb:docs/ai/evaluations/demo-unit/fuente/capitulos/anuncios.adoc#_retirar_un_anuncio"
+            }
+          ],
+          "activities": [
+            {
+              "kind": "THEORY",
+              "title": "Demostración de la retirada de un anuncio",
+              "description": "El docente muestra los tres pasos para retirar un anuncio y cómo queda registrado en el historial."
+            },
+            {
+              "kind": "PRACTICE",
+              "title": "Práctica de retirada y consulta del historial",
+              "description": "Cada participante retira los anuncios de prueba publicados anteriormente y localiza sus registros en el historial."
+            },
+            {
+              "kind": "AUTONOMOUS",
+              "title": "Ciclo completo autónomo",
+              "description": "De forma individual, publica un anuncio, lo retira y anota en una ficha la fecha y la persona que figuran en el historial."
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "O1",
+          "evidence": "La persona participante publica un anuncio de prueba en el entorno de práctica y el anuncio aparece visible en el tablón con el título, el texto y los destinatarios correctos.",
+          "statement": "Publicar un anuncio en el tablón siguiendo el procedimiento completo: abrir el panel de anuncios, escribir título y texto, elegir destinatarios y pulsar Publicar."
+        },
+        {
+          "id": "O2",
+          "evidence": "La persona participante retira un anuncio de prueba y comprueba que deja de verse en el tablón.",
+          "statement": "Retirar un anuncio publicado siguiendo el procedimiento: abrirlo en el tablón, pulsar Retirar y confirmar la retirada."
+        },
+        {
+          "id": "O3",
+          "evidence": "Respuestas correctas en un cuestionario que describen que el anuncio permanece en el tablón hasta que alguien lo retira y que llega a toda la organización al publicarse.",
+          "statement": "Explicar qué es el tablón de anuncios y qué ocurre con un anuncio durante su ciclo de vida (publicado, visible, retirado)."
+        },
+        {
+          "id": "O4",
+          "evidence": "La persona participante encuentra en el historial un anuncio retirado e indica correctamente la fecha y quién lo retiró.",
+          "statement": "Localizar en el historial de anuncios retirados un anuncio retirado e identificar la fecha de retirada y la persona que lo retiró."
+        }
+      ],
+      "assessments": [
+        {
+          "kind": "QUIZ",
+          "title": "Cuestionario sobre el tablón y el ciclo de vida del anuncio",
+          "outcomes": ["O3", "O4"],
+          "description": "Preguntas breves sobre qué es el tablón, cuánto permanece un anuncio visible, a quién llega al publicarse y qué información conserva el historial."
+        },
+        {
+          "kind": "PRACTICAL",
+          "title": "Práctica de publicación de un anuncio",
+          "outcomes": ["O1"],
+          "description": "En el entorno de práctica, la persona participante publica un anuncio con título, texto y destinatarios indicados, siguiendo los cuatro pasos, y la persona evaluadora comprueba el resultado en el tablón."
+        },
+        {
+          "kind": "PRACTICAL",
+          "title": "Práctica de retirada y consulta del historial",
+          "outcomes": ["O2", "O4"],
+          "description": "La persona participante retira un anuncio indicado, verifica que ya no aparece en el tablón y localiza en el historial la fecha y la persona que lo retiró."
+        }
+      ],
+      "passingCriteria": [
+        "Completar correctamente la práctica de publicación (O1) con los cuatro pasos del procedimiento.",
+        "Completar correctamente la práctica de retirada (O2) incluyendo la confirmación.",
+        "Obtener al menos un 70 % de respuestas correctas en el cuestionario.",
+        "Identificar correctamente la fecha y la persona que retiró un anuncio en el historial (O4)."
+      ]
+    },
+    "workload": {
+      "weeks": 3,
+      "weekly": {
+        "total": 1.9999,
+        "theory": 0.6667,
+        "practice": 0.4444,
+        "autonomous": 0.4444,
+        "supervised": 0.4444
+      },
+      "credits": [
+        {
+          "method": "carga total del estudiante / horas por crédito, redondeo hacia abajo al paso",
+          "source": "ECTS Users' Guide (EHEA): 60 créditos = 1500–1800 h; 1 crédito = 25–30 h",
+          "status": "PROPUESTO",
+          "system": "ECTS",
+          "policyId": "ects-carga-total",
+          "proposed": 0,
+          "warnings": [],
+          "calculated": 0.2222,
+          "parameters": {
+            "paso": "0.5",
+            "horasPorCredito": "27"
+          },
+          "totalHours": 5.9997,
+          "policyVersion": "1"
+        },
+        {
+          "method": "carga total / ((instrucción + fuera de clase) × semanas de referencia), redondeo hacia abajo al paso",
+          "source": "34 CFR 600.2, definición de credit hour",
+          "status": "PROPUESTO",
+          "system": "SCH",
+          "policyId": "sch-34cfr600.2-trabajo-equivalente",
+          "proposed": 0,
+          "warnings": [],
+          "calculated": 0.1333,
+          "parameters": {
+            "paso": "0.5",
+            "instruccionDirecta": "teoria+practica",
+            "semanasDeReferencia": "15",
+            "horasInstruccionPorSemana": "1",
+            "horasFueraDeClasePorSemana": "2"
+          },
+          "totalHours": 5.9997,
+          "policyVersion": "1"
+        },
+        {
+          "method": "horas de teoría / horas por crédito de teoría + horas de práctica / horas por crédito de práctica, sin estudio autónomo, redondeo hacia abajo al paso",
+          "source": "Ley 30220, Ley Universitaria (Perú), art. 39: 1 crédito = 16 h lectivas de teoría o 32 de práctica como mínimo",
+          "status": "PROPUESTO",
+          "system": "PE_CREDITO",
+          "policyId": "pe-ley30220-horas-lectivas",
+          "proposed": 0,
+          "warnings": ["las 1.3332 h supervisadas no se cuentan: su equivalencia la decide la universidad"],
+          "calculated": 0.1667,
+          "parameters": {
+            "paso": "0.5",
+            "horasTeoriaPorCredito": "16",
+            "horasPracticaPorCredito": "32"
+          },
+          "totalHours": 5.9997,
+          "policyVersion": "1"
+        }
+      ],
+      "totalHours": 5.9997,
+      "theoryHours": 2.0001,
+      "contactHours": 3.3333,
+      "practiceHours": 1.3332,
+      "autonomousHours": 1.3332,
+      "supervisedHours": 1.3332
+    }
+  },
+  "validations": {
+    "units": 3,
+    "outcomes": 4,
+    "problems": [],
+    "discarded": [],
+    "assessments": 3,
+    "unassessedOutcomes": []
+  },
+  "error": null,
+  "inputTokens": 2640,
+  "outputTokens": 2617,
+  "cost": {
+    "amount": 0.03145,
+    "currency": "USD",
+    "inputPerMillion": 2.0,
+    "outputPerMillion": 10.0,
+    "rateSince": "2026-11-29"
+  },
+  "startedAt": "2026-11-29T22:12:50.199141Z",
+  "finishedAt": "2026-11-29T22:13:06.066681Z",
+  "interventions": []
+}

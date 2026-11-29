@@ -2,6 +2,65 @@
 
 Lo más nuevo primero. El razonamiento de arquitectura vive en `docs/adr/`; este archivo registra lo que se entregó.
 
+## 2026-11-29 — La unidad de demostración con Anthropic y el trabajador de render reales ([#300](https://github.com/wasichai/elearning-backend/issues/300))
+
+- Primera ejecución manual de la unidad de demostración con un proveedor real, en
+  [`docs/ai/evaluations/demo-unit/ejecuciones/2026-11-29-anthropic.md`](ai/evaluations/demo-unit/ejecuciones/2026-11-29-anthropic.md),
+  con los JSON tal cual. Se usó el PostgreSQL de staging, con un curso propio (`DEMO-F5-20261129`) para aislar el coste.
+- **Hecho con Anthropic** (`claude-haiku-5-5` y `claude-sonnet-5-5`): análisis, diseño, borrador, dos validaciones sin
+  bloqueantes, la corrección de la autora, la aprobación del revisor (la autora recibe `403`), la publicación, la edición, la
+  matrícula y el aula del estudiante. También se generó el guion del vídeo (60 s, sin violaciones). Coste total del curso:
+  0,120838 USD, con un presupuesto de 5 USD.
+- **No terminó bien** (documentado tal cual, sin repetir):
+  - La opinión de consistencia dio `INVALID_OUTPUT` las dos veces. Cada una registra 4000 tokens de salida, el doble del
+    `max_tokens` del paso.
+  - El render con el trabajador real (Remotion 4.0.540, nativo en macOS) acabó `FALLIDO`: `render-worker/src/ffprobe.mjs`
+    da al `ffprobe` de Remotion solo `LD_LIBRARY_PATH`, que el `dyld` de macOS no lee. Por eso el vídeo no se validó, no se
+    previsualizó y no se publicó.
+- La guía apunta lo que salió: `FFPROBE` en macOS sin Docker y el `409` del `submit` mientras las versiones de recurso
+  seguían en `BORRADOR`.
+- **Pendiente**: el vídeo con el trabajador real, la ejecución con OpenAI (sin clave), las pruebas de integración del PR
+  #409 (no hay CI ni base de pruebas), `aiEval` real ([#410](https://github.com/wasichai/elearning-backend/issues/410)) y
+  los indicadores 7 y 8. Con un proveedor real, el criterio de F5 queda cumplido en la parte de la unidad, no en la del vídeo.
+
+## 2026-11-29 — El vídeo en la unidad de demostración y el estado de la Fase 5 ([#300](https://github.com/wasichai/elearning-backend/issues/300))
+
+- `DemoUnitFlow` sigue después del aula con el vídeo de la unidad (paso 11), por las API públicas y con una cuenta por papel:
+  - La autora crea un recurso `VIDEO` y una versión en `BORRADOR`, y pide su guion (`POST /api/lms/ai/scripts`) desde el
+    brief de la unidad. El paso `SCRIPT` parte de un brief `LISTO`, no de una lección (RF-MED-01).
+  - El guion queda en `guion_video`, con subtítulos que son los que el render exigirá a ese guion
+    (`RenderedVideoCheck`). La autora pide el render con ese guion en el cuerpo
+    (`POST /api/lms/studio/resources/{id}/video-renders`); el estudiante recibe `403`.
+  - El doble del trabajador contesta con la duración y los subtítulos de ese guion. La plataforma valida el informe de
+    `ffprobe` y el VTT contra el guion y guarda el vídeo en una versión nueva en `BORRADOR`, con sus artefactos `MP4` y `VTT`.
+    Al trabajador le llega tal cual el guion que se pidió, con el secreto.
+  - El revisor previsualiza el MP4 en revisión; un docente con `VER_TODAS` recibe `403` y el estudiante, `404`.
+  - La autora no aprueba lo suyo (`403`); el revisor aprueba y quien tiene `PUBLICAR` publica (la autora y el revisor, `403`).
+- Lo corren `DemoUnitApiTest` (doble determinista) y `DemoUnitAnthropicApiTest`/`DemoUnitOpenAiApiTest` (Embabel contra el
+  doble HTTP: una petición más, la del guion, con el modelo `script` de cada proveedor), con el render encendido.
+- `RenderWorkerDouble`: el doble del trabajador de render (WireMock con el informe y la salida real de `ffprobe`) sale de
+  `VideoRenderApiTest` para que lo usen también las pruebas de la demo. Ni Remotion ni Chromium en estas pruebas: el render
+  real lo prueba el trabajador en su propio trabajo de CI.
+- `cancelLeftovers` cancela también los renders (`VIDEO_RENDER`) que otra clase dejó pendientes: con
+  `lms.render.max-concurrent=1`, uno huérfano bloquearía el de la demo.
+- Lo que el recorrido deja ver:
+  - La API de render recibe el guion en el cuerpo y no sabe de qué `guion_video` sale. La versión con el vídeo (la 2) no
+    queda ligada al guion guardado en la 1, y la versión publicada no lleva guion ni transcripción ([#411](https://github.com/wasichai/elearning-backend/issues/411)).
+  - El aula solo muestra el `archivo` de una versión de recurso, no su `video` renderizado. Por eso el vídeo de la demo se
+    publica como recurso pero no se enlaza a ninguna lección: un estudiante no podría verlo ([#412](https://github.com/wasichai/elearning-backend/issues/412)).
+- **Sin ejecutar todavía**: las pruebas de integración de este cambio (`DemoUnit*ApiTest` y `VideoRenderApiTest`). En la
+  máquina donde se escribieron no había Docker para Testcontainers y el workflow de CI del repositorio está desactivado. Sí
+  pasan `./gradlew build` (ktlint, unitarias, `ArchitectureTest` y compilación de todas las pruebas) y `yarn format:check`.
+- `docs/ai/evaluations/demo-unit/`: el procedimiento manual gana el trabajador de render y los pasos del vídeo, y la
+  plantilla, sus filas. **Pendiente: las ejecuciones con Anthropic y con OpenAI reales y con el trabajador de render real**:
+  no hay claves en este entorno y no hay resultados. El vídeo de la demo nunca ha pasado por Remotion.
+- Requisitos: RF-IA-08 (distintivo del doble, front#176), RF-MED-03 (#298) y RF-MED-04 (e2e del aula sin proveedor,
+  front#171) pasan a `implementado`. RF-IA-09 sigue en curso hasta la primera ejecución real de `aiEval`
+  ([#410](https://github.com/wasichai/elearning-backend/issues/410)). RF-IA-10 pasa a en curso: los indicadores 1–6 están hechos y el 7 y el 8 esperan F6. El roadmap
+  actualiza el estado de F5. El criterio sigue sin cumplirse: faltan ejecutar estas pruebas, las ejecuciones de la demo con
+  proveedor real y con el trabajador real ([#300](https://github.com/wasichai/elearning-backend/issues/300)), `aiEval` real ([#410](https://github.com/wasichai/elearning-backend/issues/410)) y los indicadores 7 y 8 (F6).
+- `.gitignore` ignora `.local/`, la carpeta de secretos locales. Sin migraciones ni cambios en `src/main`.
+
 ## 2026-11-14 — Nombre y logo del producto configurables ([#244](https://github.com/wasichai/elearning-frontend/issues/244))
 
 - **Frontend** (`elearning-frontend`): `VITE_APP_LOGO`, que se lee al compilar como `VITE_APP_NAME`, es una ruta del sitio

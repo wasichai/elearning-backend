@@ -1,0 +1,11 @@
+{
+  "id": "014634dc-78bd-448d-84ec-ea4d2f598bd3",
+  "step": "SOURCE_ANALYSIS",
+  "status": "DONE",
+  "attempts": 1,
+  "maxAttempts": 3,
+  "error": null,
+  "executionId": "c7ed20c2-0b5b-4950-8ffc-e298abcaf9b9",
+  "createdAt": "2026-11-29T22:12:18.868484Z",
+  "finishedAt": "2026-11-29T22:12:28.543720Z"
+}

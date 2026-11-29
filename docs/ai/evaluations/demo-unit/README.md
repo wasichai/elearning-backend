@@ -3,21 +3,26 @@
 Guía para documentar la ejecución **manual** de la unidad de demostración de extremo a extremo de la Fase 5
 ([#300](https://github.com/wasichai/elearning-backend/issues/300)) con Anthropic y otra con OpenAI: brief → análisis →
 diseño → borrador → validación → corrección → revisión → aprobación por una persona distinta de la autora → publicación →
-la unidad en el aula de un estudiante matriculado. Es el mismo recorrido que prueban, sin claves, `DemoUnitApiTest` (doble
-determinista) y `DemoUnitAnthropicApiTest`/`DemoUnitOpenAiApiTest` (Embabel contra el doble HTTP); aquí lo recorre la
-aplicación contra la API real de cada proveedor, que cuesta dinero y no es determinista, así que no está en CI.
+la unidad en el aula de un estudiante matriculado → el vídeo de la unidad: guion, render, validación contra el guion,
+previsualización, aprobación por otra persona y publicación. Es el mismo recorrido que prueban, sin claves, `DemoUnitApiTest` (doble
+determinista) y `DemoUnitAnthropicApiTest`/`DemoUnitOpenAiApiTest` (Embabel contra el doble HTTP), las tres con el doble del
+trabajador de render (`RenderWorkerDouble`); aquí lo recorre la aplicación contra la API real de cada proveedor y con el
+trabajador de render de verdad (Remotion y `ffprobe`), que cuesta dinero y no es determinista, así que no está en CI.
 
 ## Estado
 
-| Proveedor | Fecha | Commit | Modelos | Resultado | Coste |
-| --------- | ----- | ------ | ------- | --------- | ----- |
-| Anthropic | —     | —      | —       | pendiente | —     |
-| OpenAI    | —     | —      | —       | pendiente | —     |
+| Proveedor | Fecha      | Commit                          | Modelos                                                                               | Resultado                                                                                                                 | Coste        |
+| --------- | ---------- | ------------------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| Anthropic | 2026-11-29 | `0beb655` (fuente en `9a2ec14`) | `claude-haiku-5-5` (análisis, opinión), `claude-sonnet-5-5` (diseño, borrador, guion) | [publicada y en el aula; opinión `INVALID_OUTPUT` ×2; render `FALLIDO` en `ffprobe`](ejecuciones/2026-11-29-anthropic.md) | 0,120838 USD |
+| OpenAI    | —          | —                               | —                                                                                     | pendiente                                                                                                                 | —            |
 
-**Pendiente: ejecución con credenciales.** Ninguna de las dos se ha ejecutado: el entorno donde se entregó #300 no tiene
-claves de proveedor. No hay cifras ni salidas inventadas en este directorio; quien tenga claves sigue el procedimiento,
-copia la plantilla a `ejecuciones/<AAAA-MM-DD>-<proveedor>.md`, la rellena con lo que de verdad salió y actualiza la tabla.
-Hasta entonces el segundo criterio de #300 queda sin cumplir.
+**Anthropic, 2026-11-29** ([ejecución](ejecuciones/2026-11-29-anthropic.md)): la unidad recorre de verdad brief →
+análisis → diseño → borrador → validación → corrección → revisión → aprobación por otra persona → publicación y la lee un
+estudiante matriculado, por 0,12 USD. Dos pasos no terminaron bien y se documentan tal cual: la opinión de consistencia
+(`INVALID_OUTPUT` las dos veces) y el render del vídeo con el trabajador real (`FALLIDO`, porque el `ffprobe` de Remotion no
+arranca en macOS con el entorno que le da el trabajador). Así que el vídeo no se ha validado, previsualizado ni publicado
+con el trabajador real. **OpenAI: pendiente**, porque no hay clave. Hasta que el vídeo pase por el trabajador real, el
+segundo criterio de #300 solo se cumple en parte.
 
 ## Fuente
 
@@ -48,6 +53,24 @@ Con el entorno de [getting-started](../../../development/getting-started.md) (Po
    ```
 
    El registro de arranque de `AiStatus` dice qué proveedor quedó: debe ser el de la clave, no «doble determinista».
+
+   Para el vídeo (paso 7), además, el trabajador de render arrancado como dice
+   [operación](../../../operations/README.md#render-de-vídeo-opcional) y el render encendido en el backend, en las mismas variables
+   antes de `bootRun`. Quien lo enciende responde de la licencia de Remotion
+   ([ADR-0039](../../../adr/0039-remotion-como-motor-de-render-con-licencia-por-despliegue.md)):
+
+   ```bash
+   export RENDER_TOKEN=$(openssl rand -hex 32)       # el mismo secreto en el trabajador (RENDER_WORKER_TOKEN)
+   docker build -t render-worker render-worker/
+   docker run -d --name render-worker -p 127.0.0.1:8095:8095 -e RENDER_WORKER_TOKEN=$RENDER_TOKEN -e PORT=8095 render-worker
+   export LMS_RENDER_ENABLED=true LMS_RENDER_WORKER_URL=http://127.0.0.1:8095 LMS_RENDER_WORKER_TOKEN=$RENDER_TOKEN
+   export LMS_JOBS_LEASE=35m                         # mayor que LMS_RENDER_TIMEOUT (30 min) o no arranca
+   # …y la tarifa del modelo del guion (lms.ai.models.<proveedor>.script) en otra entrada LMS_AI_RATES_<n>_*
+   ```
+
+   Sin Docker, en macOS, el `ffprobe` que trae Remotion no arranca con el entorno que le da el trabajador (solo
+   `LD_LIBRARY_PATH`) y el render acaba `FALLIDO` ([ejecución de 2026-11-29](ejecuciones/2026-11-29-anthropic.md)). Ahí
+   hay que pasarle otro con `FFPROBE`.
 
 2. En otra terminal, el modelo y la demo (usuarios `creador`, `revisor` y `estudiante` de la organización `demo`):
 
@@ -95,7 +118,8 @@ Con el entorno de [getting-started](../../../development/getting-started.md) (Po
    ```
 
 5. Revisión, aprobación y publicación. Las lecturas generadas son versiones de recurso en `BORRADOR`: la autora las envía,
-   el revisor las aprueba y quien publica las publica, como la versión del curso:
+   el revisor las aprueba y quien publica las publica, como la versión del curso. En la ejecución de 2026-11-29, el `submit`
+   de la primera línea dio `409` mientras esas versiones seguían en `BORRADOR`, y `EN_REVISION` después del bucle:
 
    ```bash
    call $AUTHOR POST /api/lms/studio/versions/$VERSION/submit -d '{}' | jq .status          # EN_REVISION
@@ -123,8 +147,42 @@ Con el entorno de [getting-started](../../../development/getting-started.md) (Po
    call $STUDENT GET /api/lms/classroom/enrollments/$ENROLLMENT | jq '.units[] | {title, lessons: [.lessons[].title]}'
    ```
 
-7. Lo que se conserva: las ejecuciones del curso (`call $AUTHOR GET "/api/lms/ai/runs?courseId=$COURSE"` y cada
-   `/api/lms/ai/runs/{id}`), los dos informes de validación y el aula del estudiante, en `ejecuciones/<AAAA-MM-DD>-<proveedor>/`
+7. El vídeo de la unidad. El guion sale del mismo brief (el paso `SCRIPT` parte de un brief `LISTO`, no de una lección) y
+   va a una versión en `BORRADOR` de un recurso `VIDEO` de la autora; el render lo pide la autora con ese guion y, si el
+   vídeo cuadra con él (duración, resolución, fps, pistas y subtítulos, según `ffprobe`), queda en una versión nueva en
+   `BORRADOR` que el revisor previsualiza antes de decidir:
+
+   ```bash
+   RES=$(call $AUTHOR POST /api/objects/recurso/records \
+     -d '{"attributes":{"titulo":"Vídeo: administración de anuncios","tipo":"VIDEO","idioma":"es"}}' | jq -r .id)
+   ME=$(call $AUTHOR GET /api/auth/me | jq -r .userId)
+   DRAFT_RV=$(call $AUTHOR POST /api/objects/version_recurso/records \
+     -d "{\"attributes\":{\"recurso\":\"$RES\",\"numero\":1,\"autor_id\":\"$ME\"}}" | jq -r .id)
+   J=$(call $AUTHOR POST /api/lms/ai/scripts -d "{\"briefId\":\"$BRIEF\",\"versionId\":\"$DRAFT_RV\",\"targetSeconds\":60}" | jq -r .id)
+   SCRIPT=$(wait_job $AUTHOR /api/lms/ai/jobs/$J)
+   call $AUTHOR GET "/api/objects/guion_video/records?version_recurso=$DRAFT_RV" | jq '.content[0].attributes' | tee guion.json
+   jq '{guion: (.guion | fromjson)}' guion.json > render.json
+   R=$(call $AUTHOR POST /api/lms/studio/resources/$RES/video-renders --data @render.json | jq -r .id)
+   while :; do V=$(call $AUTHOR GET /api/lms/studio/video-renders/$R); s=$(jq -r .status <<<"$V")
+     [ "$s" = PENDIENTE ] || [ "$s" = EN_CURSO ] || break; sleep 10; done
+   echo "$V" | tee render-job.json | jq '.status, .error, .video, .subtitles'   # HECHO, null, sha256 y tamaños
+   RV=$(jq -r .versionId <<<"$V")
+   call $AUTHOR GET "/api/objects/artefacto_generado/records?version_recurso=$RV" | jq '.content[].attributes | {formato, sha256, parametros}'
+   call $AUTHOR PATCH /api/objects/version_recurso/records/$RV -d '{"attributes":{"estado":"EN_REVISION"}}' | jq .attributes.estado
+   curl -s -H "Authorization: Bearer $REVIEWER" $API/api/lms/studio/resource-versions/$RV/video -o previsualizacion.mp4
+   ffprobe -v error -show_format -show_streams -of json previsualizacion.mp4 > ffprobe.json   # y verlo antes de decidir
+   call $AUTHOR PATCH /api/objects/version_recurso/records/$RV -d '{"attributes":{"estado":"APROBADA"}}' \
+     -o /dev/null -w '%{http_code}\n'                                                       # 403
+   call $REVIEWER PATCH /api/objects/version_recurso/records/$RV -d '{"attributes":{"estado":"APROBADA"}}' | jq .attributes.estado
+   call $ADMIN PATCH /api/objects/version_recurso/records/$RV -d '{"attributes":{"estado":"PUBLICADA"}}' | jq .attributes.estado
+   ```
+
+   Un render `FALLIDO` (el trabajador lo rechazó o el vídeo no cuadra con el guion) se documenta con su `error`, como un
+   paso que no termina en `DONE`: no crea versión y no se repite hasta que salga bien.
+
+8. Lo que se conserva: las ejecuciones del curso (`call $AUTHOR GET "/api/lms/ai/runs?courseId=$COURSE"` y cada
+   `/api/lms/ai/runs/{id}`), los dos informes de validación, el aula del estudiante y, del vídeo, `guion.json`, `render-job.json`, `ffprobe.json` y la
+   transcripción del guion (el MP4 no: se vuelve a sacar de la versión publicada), en `ejecuciones/<AAAA-MM-DD>-<proveedor>/`
    (JSON tal cual: no llevan claves, `AgentExecutionLog` las tapa). La lectura pedagógica la hace una persona con la rúbrica
    de la plantilla; las comprobaciones automáticas las dice el propio informe.
 
@@ -134,26 +192,31 @@ Con el entorno de [getting-started](../../../development/getting-started.md) (Po
 # Unidad de demostración con <Anthropic|OpenAI> (<AAAA-MM-DD>)
 
 - Commit de la aplicación y de `fuente/`: <sha>
-- Proveedor y modelos por paso (de `GET /api/lms/ai/runs`): análisis <modelo>, diseño <modelo>, borrador <modelo>, opinión <modelo>
-- Versiones de instrucciones y plantilla: <source-analysis@1, course-design@1, lesson-draft@1, consistency-review@1>
+- Proveedor y modelos por paso (de `GET /api/lms/ai/runs`): análisis <modelo>, diseño <modelo>, borrador <modelo>, opinión <modelo>, guion <modelo>
+- Versiones de instrucciones y plantilla: <source-analysis@1, course-design@1, lesson-draft@1, consistency-review@1, video-script@1>
+- Trabajador de render: <versión del trabajador y de Remotion, de `artefacto_generado.version_generador`>
 - Tarifas usadas (por millón de tokens, con su fecha): <…>
 - Quién ejecutó y quién hizo de revisor: <personas>
 
-| Paso               | Estado | Tokens entrada/salida | Coste | Duración | Descartes y avisos (`validations`) |
-| ------------------ | ------ | --------------------- | ----- | -------- | ---------------------------------- |
-| Análisis           |        |                       |       |          |                                    |
-| Diseño             |        |                       |       |          |                                    |
-| Borrador           |        |                       |       |          |                                    |
-| Validación 1       |        | —                     | —     |          | bloqueantes:                       |
-| Opinión 1          |        |                       |       |          | veredicto:                         |
-| Validación 2       |        | —                     | —     |          | bloqueantes:                       |
-| Opinión 2          |        |                       |       |          | veredicto:                         |
-| Revisión y publica |        | —                     | —     |          | intervenciones en la ejecución:    |
+| Paso                | Estado | Tokens entrada/salida | Coste | Duración | Descartes y avisos (`validations`) |
+| ------------------- | ------ | --------------------- | ----- | -------- | ---------------------------------- |
+| Análisis            |        |                       |       |          |                                    |
+| Diseño              |        |                       |       |          |                                    |
+| Borrador            |        |                       |       |          |                                    |
+| Validación 1        |        | —                     | —     |          | bloqueantes:                       |
+| Opinión 1           |        |                       |       |          | veredicto:                         |
+| Validación 2        |        | —                     | —     |          | bloqueantes:                       |
+| Opinión 2           |        |                       |       |          | veredicto:                         |
+| Revisión y publica  |        | —                     | —     |          | intervenciones en la ejecución:    |
+| Guion del vídeo     |        |                       |       |          | violaciones:                       |
+| Render y validación |        | —                     | —     |          | error o problemas del guion:       |
+| Vídeo: revisión     |        | —                     | —     |          | previsualizado por:                |
 
 - Coste total del curso (suma de `cost`): <…>
 - Correcciones humanas antes de revisión (qué y por qué): <…>
 - Enlaces marcados para revisión (`linksToReview`) y qué se hizo con ellos: <…>
 - El aula del estudiante muestra las unidades y lecciones publicadas: <sí/no, con el JSON>
+- El vídeo: duración, resolución y fps de `ffprobe` frente a los del guion; subtítulos legibles y en su tiempo: <…>
 - Lectura humana (rúbrica: fidelidad a la fuente, objetivos medibles, evaluación alineada, claridad): <…>
 - Incidencias (errores del proveedor, `INVALID_OUTPUT`, reintentos): <…>
 ```

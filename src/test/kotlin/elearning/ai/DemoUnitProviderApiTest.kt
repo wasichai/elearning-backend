@@ -2,6 +2,7 @@ package elearning.ai
 
 import elearning.ai.SourceAnalysisFixtures.INJECTED
 import elearning.jobs.JobRunner
+import elearning.media.video.RenderWorkerDouble
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -10,15 +11,17 @@ import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.context.annotation.Import
 import org.springframework.r2dbc.core.DatabaseClient
+import org.springframework.test.context.DynamicPropertyRegistry
+import org.springframework.test.context.DynamicPropertySource
 import org.springframework.test.context.TestPropertySource
 import tools.jackson.databind.JsonNode
 import wasichai.core.data.RecordService
 
 // la unidad de demostración de extremo a extremo con Embabel de verdad contra el doble HTTP de cada proveedor (E38.1, #300,
 // ADR-0033 §11): el mismo recorrido que DemoUnitApiTest (DemoUnitFlow), con las respuestas de src/test/resources/ai/<proveedor>/
-// de los pasos (análisis, diseño, borrador) y de la opinión de consistencia de cada validación. Ninguna petición sale de la
-// máquina ni lleva herramientas; el texto de las fuentes nunca llega a las instrucciones de sistema. Las anotaciones son las de
-// LessonDraftProviderApiTest a propósito: las clases de cada proveedor comparten contexto de Spring
+// de los pasos (análisis, diseño, borrador), de la opinión de consistencia de cada validación y del guion del vídeo, que
+// renderiza el doble del trabajador (RenderWorkerDouble). Ninguna petición sale de la máquina ni lleva herramientas; el texto
+// de las fuentes nunca llega a las instrucciones de sistema
 @Import(SourceAnalysisFixtures.FakeSource::class, LessonDraftFixtures.FakeRenderer::class)
 @TestPropertySource(
     properties = [
@@ -37,11 +40,15 @@ import wasichai.core.data.RecordService
         "lms.ai.rates[3].output-per-million=16",
         "lms.ai.rates[3].currency=USD",
         "lms.ai.rates[3].since=2026-01-01",
+        "lms.render.enabled=true",
+        "lms.render.worker-token=${RenderWorkerDouble.TOKEN}",
+        "lms.render.timeout=1m",
     ],
 )
 abstract class DemoUnitProviderApiTest(
     private val provider: String,
-    // el modelo de cada petición, en orden: análisis (extracción), diseño, borrador y la opinión de cada una de las dos validaciones
+    // el modelo de cada petición, en orden: análisis (extracción), diseño, borrador, la opinión de cada una de las dos
+    // validaciones y el guion del vídeo
     private val models: List<String>,
     private val replies: (String) -> Unit,
     private val requests: () -> List<JsonNode>,
@@ -98,7 +105,10 @@ abstract class DemoUnitProviderApiTest(
         val result = flow.run(generator = "MODEL", opinion = "DONE")
 
         for (run in result.runs.values) assertEquals(provider, run["provider"].asString(), run.toString())
-        assertEquals(models.take(3), listOf("SOURCE_ANALYSIS", "COURSE_DESIGN", "LESSON_DRAFT").map { result.runs.getValue(it)["model"].asString() })
+        assertEquals(
+            models.take(3) + models.last(),
+            listOf("SOURCE_ANALYSIS", "COURSE_DESIGN", "LESSON_DRAFT", "SCRIPT").map { result.runs.getValue(it)["model"].asString() },
+        )
         // la opinión de cada validación es del proveedor, con su propia ejecución
         for (report in result.reports) {
             assertEquals(provider, report["opinion"]["provider"].asString(), report["opinion"].toString())
@@ -115,6 +125,12 @@ abstract class DemoUnitProviderApiTest(
         }
         assertTrue(sent.any { it.toString().contains(INJECTED) }, "la fuente va en el mensaje de usuario")
     }
+
+    companion object {
+        @JvmStatic
+        @DynamicPropertySource
+        fun renderWorker(registry: DynamicPropertyRegistry) = RenderWorkerDouble.register(registry)
+    }
 }
 
 // con las dos claves y sin lms.ai.provider, la canalización usa Anthropic
@@ -128,6 +144,7 @@ class DemoUnitAnthropicApiTest :
                 LessonDraftProviderApiTest.ANTHROPIC_DRAFT_MODEL,
                 ProviderDoubleApiTest.ANTHROPIC_MODEL,
                 ProviderDoubleApiTest.ANTHROPIC_MODEL,
+                VideoScriptProviderApiTest.ANTHROPIC_SCRIPT_MODEL,
             ),
         replies = ProviderDouble::anthropicReplies,
         requests = ProviderDouble::anthropicRequests,
@@ -146,6 +163,7 @@ class DemoUnitOpenAiApiTest :
                 LessonDraftProviderApiTest.OPENAI_DRAFT_MODEL,
                 ProviderDoubleApiTest.OPENAI_MODEL,
                 ProviderDoubleApiTest.OPENAI_MODEL,
+                VideoScriptProviderApiTest.OPENAI_SCRIPT_MODEL,
             ),
         replies = ProviderDouble::openAiReplies,
         requests = ProviderDouble::openAiRequests,

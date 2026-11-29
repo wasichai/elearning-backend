@@ -17,6 +17,8 @@ node_modules/
 # Entorno local: los secretos nunca se versionan
 .env
 *.local.env
+# la carpeta de secretos locales de cada quien
+.local/
 model/demo/demo.env
 
 # Worktrees y estado local de Claude Code
