@@ -2,6 +2,34 @@
 
 Lo más nuevo primero. El razonamiento de arquitectura vive en `docs/adr/`; este archivo registra lo que se entregó.
 
+## 2026-11-29 — El vídeo en la unidad de demostración y el estado de la Fase 5 ([#300](https://github.com/wasichai/elearning-backend/issues/300))
+
+- `DemoUnitFlow` sigue después del aula con el vídeo de la unidad (paso 11), por las API públicas y con una cuenta por papel:
+  - La autora crea un recurso `VIDEO` y una versión en `BORRADOR`, y pide su guion (`POST /api/lms/ai/scripts`) desde el
+    brief de la unidad. El paso `SCRIPT` parte de un brief `LISTO`, no de una lección (RF-MED-01).
+  - El guion queda en `guion_video` y la autora lo manda a renderizar (`POST /api/lms/studio/resources/{id}/video-renders`).
+    El estudiante recibe `403`.
+  - El doble del trabajador contesta con la duración y los subtítulos de ese guion. La plataforma valida el informe de
+    `ffprobe` y el VTT contra el guion y guarda el vídeo en una versión nueva en `BORRADOR`, con sus artefactos `MP4` y `VTT`.
+    Al trabajador le llega el guion guardado tal cual, con el secreto.
+  - El revisor previsualiza el MP4 en revisión; un docente con `VER_TODAS` recibe `403` y el estudiante, `404`.
+  - La autora no aprueba lo suyo (`403`); el revisor aprueba y quien tiene `PUBLICAR` publica (la autora y el revisor, `403`).
+- Lo corren `DemoUnitApiTest` (doble determinista) y `DemoUnitAnthropicApiTest`/`DemoUnitOpenAiApiTest` (Embabel contra el
+  doble HTTP: una petición más, la del guion, con el modelo `script` de cada proveedor), con el render encendido.
+- `RenderWorkerDouble`: el doble del trabajador de render (WireMock con el informe y la salida real de `ffprobe`) sale de
+  `VideoRenderApiTest` para que lo usen también las pruebas de la demo. Ni Remotion ni Chromium en estas pruebas: el render
+  real lo prueba el trabajador en su propio trabajo de CI.
+- Lo que el recorrido deja ver: el aula solo muestra el `archivo` de una versión de recurso, no su `video` renderizado. Por
+  eso el vídeo de la demo se publica como recurso, pero no se enlaza a ninguna lección: un estudiante no podría verlo.
+- `docs/ai/evaluations/demo-unit/`: el procedimiento manual gana el trabajador de render y los pasos del vídeo, y la
+  plantilla, sus filas. **Pendiente: las ejecuciones con Anthropic y con OpenAI reales**: no hay claves en este entorno y
+  no hay resultados.
+- Requisitos: RF-IA-08 (distintivo del doble, front#176), RF-MED-03 (#298) y RF-MED-04 (e2e del aula sin proveedor,
+  front#171) pasan a `implementado`. RF-IA-09 sigue en curso hasta su primera ejecución real. RF-IA-10 pasa a en curso:
+  los indicadores 1–6 están hechos y el 7 y el 8 esperan F6. El roadmap actualiza el estado de F5: solo faltan las
+  ejecuciones con proveedor real.
+- `.gitignore` ignora `.local/`, la carpeta de secretos locales. Sin migraciones ni cambios en `src/main`.
+
 ## 2026-11-14 — Nombre y logo del producto configurables ([#244](https://github.com/wasichai/elearning-frontend/issues/244))
 
 - **Frontend** (`elearning-frontend`): `VITE_APP_LOGO`, que se lee al compilar como `VITE_APP_NAME`, es una ruta del sitio

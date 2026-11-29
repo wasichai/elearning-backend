@@ -21,6 +21,11 @@ el cuándo, en [`roadmap.md`](roadmap.md).
 - A fecha de 2026-11-03, con la unidad de demostración de extremo a extremo (E38.1, #300), RF-IA-01…07, RF-MED-01 y
   RF-MED-02 están `implementado`; RF-IA-08 y RF-MED-04 esperan la interfaz (front#176, front#171), RF-IA-09 su primera ejecución
   real (#290), RF-MED-03 su PR (#298) y RF-IA-10 el feedback contextual de F6.
+- A fecha de 2026-11-29, RF-IA-08 (front#176), RF-MED-03 (#298) y RF-MED-04 (front#171) también están `implementado`, y la
+  unidad de demostración llega hasta su vídeo renderizado (con el doble del trabajador), validado y publicado. Siguen
+  pendientes RF-IA-09, que necesita su primera ejecución con un proveedor real, y RF-IA-10, cuyos indicadores 7 y 8 esperan el
+  feedback contextual de F6. Las dos ejecuciones de la unidad de demostración con Anthropic y con OpenAI (#300) tampoco se
+  han hecho: necesitan credenciales.
 
 ## Requisitos funcionales
 
@@ -375,27 +380,32 @@ el cuándo, en [`roadmap.md`](roadmap.md).
   (`403`) y al ejecutar la vuelve a mirar con sus roles guardados (ADR-0022); quien genera no valida, aprueba ni publica
   (`AiPermissionsApiTest`). La exigen los pasos de E33.4–E33.6, y en la unidad de demostración la autora no valida, aprueba
   ni publica lo suyo aunque tenga esos roles (E38.1).
-- **RF-IA-08** · F5 · planificado — Embabel se usa en la versión 1.5.4, con Anthropic y OpenAI opcionales
+- **RF-IA-08** · F5 · implementado ([#288](https://github.com/wasichai/elearning-backend/issues/288), [front#176](https://github.com/wasichai/elearning-frontend/issues/176)) — Embabel se usa en la versión 1.5.4, con Anthropic y OpenAI opcionales
   ([ADR-0033](../adr/0033-fase-5-ia.md)); sin credenciales hay un doble determinista claramente identificado; si algo
   no es compatible se documenta y se entrega una alternativa real.
   _Aceptación:_ la suite de pruebas pasa sin claves de proveedor y la UI marca los resultados del doble.
   _Avance:_ el análisis de fuentes (E33.4) corre entero sin claves con su doble y su ejecución dice `generator = DETERMINISTIC`
   en la API. El estudio y la bandeja exponen `generator` de cada versión (E34.3, [#288](https://github.com/wasichai/elearning-backend/issues/288));
-  falta el distintivo de la interfaz ([wasichai/elearning-frontend#176](https://github.com/wasichai/elearning-frontend/issues/176)).
-  La suite completa pasa sin claves: CI no las tiene y la unidad de demostración entera corre con el doble determinista
-  (E38.1); lo que falta para cumplir la aceptación es ese distintivo.
+  la interfaz los marca: «Generado sin IA, ilustrativo» para `DETERMINISTIC` y «Generado con IA» para `MODEL`, en la lista
+  y el detalle del estudio y de la bandeja ([front#176](https://github.com/wasichai/elearning-frontend/issues/176),
+  [front PR #177](https://github.com/wasichai/elearning-frontend/pull/177)). La suite completa pasa sin claves: CI no las
+  tiene y la unidad de demostración entera corre con el doble determinista (E38.1). Embabel con Anthropic y OpenAI se
+  prueba contra el doble HTTP de cada uno; la ejecución contra sus API reales sigue pendiente de credenciales (#300).
 - **RF-IA-09** · F5 · en curso ([#290](https://github.com/wasichai/elearning-backend/issues/290)) — Comparación de modelos por
   tarea con entradas, criterios, versiones e informes conservados.
   _Aceptación:_ un informe reproducible por tarea comparada.
   _Avance:_ `./gradlew aiEval` (a mano, proveedores reales) compara el análisis de fuentes y la opinión de consistencia sobre
   los conjuntos de `docs/ai/evaluations/` con puntuaciones calculadas por código; en CI, prueba de humo contra el doble
-  HTTP. Faltan las tareas de diseño, borrador y guion y la primera ejecución real.
-- **RF-IA-10** · F5 · planificado — Indicadores de la canalización (§10) calculados desde `AgentRun` y revisiones.
+  HTTP. Faltan las tareas de diseño, borrador y guion y la primera ejecución real (a 2026-11-29, sin hacer: necesita
+  claves), sin la que no hay ningún informe que cumpla la aceptación.
+- **RF-IA-10** · F5 · en curso ([#291](https://github.com/wasichai/elearning-backend/issues/291)) — Indicadores de la canalización (§10) calculados desde `AgentRun` y revisiones.
   _Aceptación:_ cada indicador tiene definición escrita y prueba de cálculo; ninguno se presenta como calidad
   pedagógica.
   _Avance:_ indicadores 1–6 en `GET /api/lms/ai/indicators` (E35.2, [#291](https://github.com/wasichai/elearning-backend/issues/291)),
   solo de ejecuciones `MODEL`, con `VER_INDICADORES_IA` y marcados `kind = PROCESS`; el 7 y el 8 esperan el feedback
-  contextual (RF-REP-03, F6) y el 9 es de las valoraciones.
+  contextual (RF-REP-03, F6) y el 9 es de las valoraciones. Los indicadores 1–6 cumplen la aceptación
+  (`PipelineIndicatorsApiTest`); el 7 y el 8 tienen definición pero no cálculo ni prueba hasta F6, así que el requisito
+  sigue sin cumplirse entero.
 
 ### RF-MED — Multimedia (§12)
 
@@ -408,15 +418,21 @@ el cuándo, en [`roadmap.md`](roadmap.md).
 - **RF-MED-02** · F5 · implementado ([#297](https://github.com/wasichai/elearning-backend/issues/297)) — Renderizado Remotion asíncrono, fuera de WebFlux, con límite de concurrencia y
   registro de trabajo y errores.
   _Aceptación:_ lanzar más renders que el límite los encola sin degradar la API.
-- **RF-MED-03** · F5 · implementado ([#298](https://github.com/wasichai/elearning-backend/issues/298)) — Un vídeo se da por terminado solo si se renderizó y validó (duración,
+- **RF-MED-03** · F5 · implementado ([#298](https://github.com/wasichai/elearning-backend/issues/298), [PR #363](https://github.com/wasichai/elearning-backend/pull/363)) — Un vídeo se da por terminado solo si se renderizó y validó (duración,
   resolución, subtítulos), con previsualización.
   _Aceptación:_ un render fallido o incompleto no se ofrece para publicar.
-  _Avance:_ la validación del artefacto y la previsualización (E37.3, [#298](https://github.com/wasichai/elearning-backend/issues/298))
-  están en revisión; hasta su fusión, nada lo cumple en `main`.
-- **RF-MED-04** · F5 · planificado — Lo publicado funciona sin el proveedor de IA.
+  _Avance:_ el informe de `ffprobe` y el VTT se comparan con el guion (`RenderedVideoCheck`); lo que no cuadra falla sin
+  crear versión, una versión `VIDEO` sin vídeo validado no va a revisión ni se publica (`RenderedVideoGuard`) y el revisor
+  previsualiza el MP4 antes de decidir (E37.3, `VideoRenderApiTest`). La unidad de demostración (E38.1) lo recorre de
+  punta a punta: guion desde su brief, render con el doble del trabajador, validación, previsualización, aprobación por
+  otra persona y publicación. El render real con Remotion y `ffprobe` lo prueba el trabajador en su propio trabajo de CI
+  (`render-worker/test/render.test.mjs`).
+- **RF-MED-04** · F5 · implementado ([#294](https://github.com/wasichai/elearning-backend/issues/294), [front#171](https://github.com/wasichai/elearning-frontend/issues/171)) — Lo publicado funciona sin el proveedor de IA.
   _Aceptación:_ prueba E2E del aula con el proveedor desactivado. La API del aula sin proveedor y la regla de
-  `ArchitectureTest` llegan con [#294](https://github.com/wasichai/elearning-backend/issues/294); falta el e2e de la
-  interfaz ([front#171](https://github.com/wasichai/elearning-frontend/issues/171)).
+  `ArchitectureTest` llegan con [#294](https://github.com/wasichai/elearning-backend/issues/294); el e2e de la interfaz
+  contra el backend real sin claves (`e2e/real/classroom-without-ai.spec.ts`,
+  [front PR #177](https://github.com/wasichai/elearning-frontend/pull/177)) corre en el CI del frontend: un estudiante
+  matriculado lee y completa hasta el 100 % una versión publicada con contenido generado.
 
 ### RF-REP — Perfiles, reputación y feedback (§8)
 
