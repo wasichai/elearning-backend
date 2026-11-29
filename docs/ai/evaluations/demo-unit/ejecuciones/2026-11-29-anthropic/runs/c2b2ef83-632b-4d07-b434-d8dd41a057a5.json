@@ -1,0 +1,44 @@
+{
+  "id": "c2b2ef83-632b-4d07-b434-d8dd41a057a5",
+  "organizationId": "00000000-0000-0000-0000-000000000001",
+  "jobId": "311c56dd-ad3f-4a5e-943f-efd00590d627",
+  "step": "CONSISTENCY_REVIEW",
+  "requestedBy": "28666a47-38ea-46dc-aacc-5e7e696816d7",
+  "courseId": "ecd06f21-f642-45a3-b610-e23c9bb2e4a7",
+  "unitId": null,
+  "versionId": "f01f7965-fc5c-4d45-a9db-6113d61124c0",
+  "objective": "Give an opinion on the consistency between the content and the evaluations of the draft course version f01f7965-fc5c-4d45-a9db-6113d61124c0",
+  "inputs": {
+    "versionId": "f01f7965-fc5c-4d45-a9db-6113d61124c0",
+    "contentHash": "ebb3bebf47aa357e3428bb7436be6883eab03c5b93e04cacd0b3c3c7ab28a473"
+  },
+  "sources": [],
+  "generator": "MODEL",
+  "provider": "anthropic",
+  "model": "claude-haiku-5-5",
+  "modelSettings": {
+    "maxTokens": 2000,
+    "temperature": null,
+    "effort": null
+  },
+  "promptVersion": "consistency-review@1",
+  "templateVersion": "consistency-review@1",
+  "idempotencyKey": "CONSISTENCY_REVIEW:1a0fdcad029a77e73d19aefad42cc302c2d2e2e8b2a34d354b05a67fb87d3ffc",
+  "attempt": 1,
+  "status": "INVALID_OUTPUT",
+  "output": null,
+  "validations": null,
+  "error": "The AI output is not valid: the model output does not match the expected type",
+  "inputTokens": 11848,
+  "outputTokens": 4000,
+  "cost": {
+    "amount": 0.003185,
+    "currency": "USD",
+    "inputPerMillion": 0.1,
+    "outputPerMillion": 0.5,
+    "rateSince": "2026-11-29"
+  },
+  "startedAt": "2026-11-29T22:16:22.212569Z",
+  "finishedAt": "2026-11-29T22:16:39.754440Z",
+  "interventions": []
+}

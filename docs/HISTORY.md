@@ -2,6 +2,27 @@
 
 Lo más nuevo primero. El razonamiento de arquitectura vive en `docs/adr/`; este archivo registra lo que se entregó.
 
+## 2026-11-29 — La unidad de demostración con Anthropic y el trabajador de render reales ([#300](https://github.com/wasichai/elearning-backend/issues/300))
+
+- Primera ejecución manual de la unidad de demostración con un proveedor real, en
+  [`docs/ai/evaluations/demo-unit/ejecuciones/2026-11-29-anthropic.md`](ai/evaluations/demo-unit/ejecuciones/2026-11-29-anthropic.md),
+  con los JSON tal cual. Se usó el PostgreSQL de staging, con un curso propio (`DEMO-F5-20261129`) para aislar el coste.
+- **Hecho con Anthropic** (`claude-haiku-5-5` y `claude-sonnet-5-5`): análisis, diseño, borrador, dos validaciones sin
+  bloqueantes, la corrección de la autora, la aprobación del revisor (la autora recibe `403`), la publicación, la edición, la
+  matrícula y el aula del estudiante. También se generó el guion del vídeo (60 s, sin violaciones). Coste total del curso:
+  0,120838 USD, con un presupuesto de 5 USD.
+- **No terminó bien** (documentado tal cual, sin repetir):
+  - La opinión de consistencia dio `INVALID_OUTPUT` las dos veces. Cada una registra 4000 tokens de salida, el doble del
+    `max_tokens` del paso.
+  - El render con el trabajador real (Remotion 4.0.540, nativo en macOS) acabó `FALLIDO`: `render-worker/src/ffprobe.mjs`
+    da al `ffprobe` de Remotion solo `LD_LIBRARY_PATH`, que el `dyld` de macOS no lee. Por eso el vídeo no se validó, no se
+    previsualizó y no se publicó.
+- La guía apunta lo que salió: `FFPROBE` en macOS sin Docker y el `409` del `submit` mientras las versiones de recurso
+  seguían en `BORRADOR`.
+- **Pendiente**: el vídeo con el trabajador real, la ejecución con OpenAI (sin clave), las pruebas de integración del PR
+  #409 (no hay CI ni base de pruebas), `aiEval` real ([#410](https://github.com/wasichai/elearning-backend/issues/410)) y
+  los indicadores 7 y 8. Con un proveedor real, el criterio de F5 queda cumplido en la parte de la unidad, no en la del vídeo.
+
 ## 2026-11-29 — El vídeo en la unidad de demostración y el estado de la Fase 5 ([#300](https://github.com/wasichai/elearning-backend/issues/300))
 
 - `DemoUnitFlow` sigue después del aula con el vídeo de la unidad (paso 11), por las API públicas y con una cuenta por papel:

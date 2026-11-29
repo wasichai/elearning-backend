@@ -1,0 +1,15 @@
+{
+  "id": "d9b5a730-258a-4f40-93e0-74f3d8cdc00a",
+  "resourceId": "e25d0008-5261-4479-b3f6-ed62cfd96a7a",
+  "status": "FALLIDO",
+  "attempts": 1,
+  "maxAttempts": 3,
+  "error": "The render worker rejected the video (422): the video could not be rendered: ffprobe failed: dyld[86908]: Library not loaded: libavdevice.dylib\n  Referenced from: <AD2E933B-8D72-3417-A0F1-EFB5A765C569> /Users/jorge/IdeaProjects/elearning-backend/.claude/worktrees/agent-aefbc9512ab845b87/render-worker/node_modules/@remotion/compositor-darwin-arm64/ffprobe\n  Reason: tried: 'libavdevice.dylib' (no such file), '/System/Volumes/Preboot/Cryptexes/OSlibavdevice.dylib' (no such file), 'libavdevice.dylib' (no such file), '/Users/jorge/IdeaProjects/elearning-backend/.claude/worktrees/agent-aefbc9",
+  "durationSeconds": 60,
+  "video": null,
+  "subtitles": null,
+  "versionId": null,
+  "versionNumber": null,
+  "createdAt": "2026-11-29T22:18:51.637968Z",
+  "finishedAt": "2026-11-29T22:21:51.005323Z"
+}

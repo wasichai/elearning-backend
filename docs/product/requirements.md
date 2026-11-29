@@ -25,6 +25,13 @@ el cuándo, en [`roadmap.md`](roadmap.md).
   Siguen pendientes RF-IA-09, que necesita su primera ejecución real (#410), y RF-IA-10, cuyos indicadores 7 y 8 esperan
   el feedback contextual de F6. La unidad de demostración gana su vídeo (PR #409), pero esas pruebas aún no se han
   ejecutado, y las ejecuciones con Anthropic, con OpenAI y con el trabajador de render real (#300) tampoco.
+- A fecha de 2026-11-29 (más tarde), la unidad de demostración se ejecutó con Anthropic real y con el trabajador de render
+  real ([ejecución](../ai/evaluations/demo-unit/ejecuciones/2026-11-29-anthropic.md)). RF-IA-01…07 se cumplieron con un
+  proveedor real: brief, análisis, diseño, borrador, validación, corrección, aprobación por otra persona y publicación, por
+  0,12 USD. Dos fallos quedan documentados. La opinión de consistencia (RF-IA-05) dio `INVALID_OUTPUT`. El render
+  (RF-MED-02/03) acabó `FALLIDO` al comprobarlo con `ffprobe` en macOS, así que el vídeo no se ha validado con el trabajador
+  real. Siguen pendientes la ejecución con OpenAI, las pruebas de integración del PR #409, `aiEval` real (#410) y los
+  indicadores 7 y 8.
 
 ## Requisitos funcionales
 

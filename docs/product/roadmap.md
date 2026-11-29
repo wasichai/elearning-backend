@@ -10,15 +10,15 @@ ejecutando las pruebas y los recorridos indicados, en local y en CI, y el result
 
 ## Resumen
 
-| Fase | Objetivo                                                                                   | Estado                                                                                          |
-| ---- | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
-| F0   | Investigación y arquitectura                                                               | completada (épicas E0, E1)                                                                      |
-| F1   | Esqueleto ejecutable y primer incremento: catálogo público con carga y créditos propuestos | completada (2026-10-28): épicas E2–E10, 42 requisitos implementados                             |
-| F2   | LMS básico: aula, matrícula, unidades, lecciones, recursos y progreso                      | criterio cumplido (2026-10-28): épicas E12–E16; pendientes a F3/F4/F6 (#103)                    |
-| F3   | Evaluaciones y operación docente                                                           | cumplida (2026-10-31): épicas E18–E23; sin pendientes (#183, #231)                              |
-| F4   | Estudio editorial e importador AsciiDoc                                                    | criterio cumplido (2026-11-08): épicas E24–E29 (#179)                                           |
-| F5   | IA y multimedia                                                                            | en curso: faltan demo con proveedor y render reales (#300), aiEval real (#410), indicadores 7–8 |
-| F6   | Calidad, reputación y despliegue                                                           | planificada                                                                                     |
+| Fase | Objetivo                                                                                   | Estado                                                                                                                                          |
+| ---- | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| F0   | Investigación y arquitectura                                                               | completada (épicas E0, E1)                                                                                                                      |
+| F1   | Esqueleto ejecutable y primer incremento: catálogo público con carga y créditos propuestos | completada (2026-10-28): épicas E2–E10, 42 requisitos implementados                                                                             |
+| F2   | LMS básico: aula, matrícula, unidades, lecciones, recursos y progreso                      | criterio cumplido (2026-10-28): épicas E12–E16; pendientes a F3/F4/F6 (#103)                                                                    |
+| F3   | Evaluaciones y operación docente                                                           | cumplida (2026-10-31): épicas E18–E23; sin pendientes (#183, #231)                                                                              |
+| F4   | Estudio editorial e importador AsciiDoc                                                    | criterio cumplido (2026-11-08): épicas E24–E29 (#179)                                                                                           |
+| F5   | IA y multimedia                                                                            | en curso: demo con Anthropic real hecha (2026-11-29) salvo el vídeo; faltan OpenAI y el render real (#300), aiEval real (#410), indicadores 7–8 |
+| F6   | Calidad, reputación y despliegue                                                           | planificada                                                                                                                                     |
 
 Las épicas viven en [wasichai/elearning-backend](https://github.com/wasichai/elearning-backend/issues); los pasos de
 frontend, en [wasichai/elearning-frontend](https://github.com/wasichai/elearning-frontend/issues). Cada paso es un
@@ -288,11 +288,20 @@ del repositorio está desactivado. El vídeo de la demo tampoco ha pasado nunca 
 el distintivo del doble y el e2e del aula sin proveedor en la interfaz ([front#176](https://github.com/wasichai/elearning-frontend/issues/176),
 [front#171](https://github.com/wasichai/elearning-frontend/issues/171)), la validación del vídeo ([#298](https://github.com/wasichai/elearning-backend/issues/298)),
 `aiEval` y su prueba de humo ([#290](https://github.com/wasichai/elearning-backend/issues/290)), los indicadores 1–6 ([#291](https://github.com/wasichai/elearning-backend/issues/291)) y la revisión de seguridad
-([#302](https://github.com/wasichai/elearning-backend/issues/302)). Falta:
+([#302](https://github.com/wasichai/elearning-backend/issues/302)).
 
-- ejecutar las pruebas del vídeo de la demo ([PR #409](https://github.com/wasichai/elearning-backend/pull/409));
-- las ejecuciones de la unidad de demostración con Anthropic y con OpenAI reales y con el trabajador de render real, con su
-  procedimiento en [`docs/ai/evaluations/demo-unit/`](../ai/evaluations/demo-unit/README.md) ([#300](https://github.com/wasichai/elearning-backend/issues/300));
+El 2026-11-29 la unidad se ejecutó por primera vez con un proveedor real, Anthropic, y con el trabajador de render real
+([ejecución](../ai/evaluations/demo-unit/ejecuciones/2026-11-29-anthropic.md)). La unidad se generó con
+`claude-haiku-5-5` y `claude-sonnet-5-5`, pasó las validaciones sin bloqueantes, la corrigió la autora, la aprobó otra persona,
+se publicó y la lee un estudiante matriculado, por 0,12 USD. Su guion de vídeo también se generó. Dos pasos fallaron: la
+opinión de consistencia (`INVALID_OUTPUT` las dos veces, no bloqueante) y el render, que el trabajador rechazó en la
+comprobación con `ffprobe` (el de Remotion no arranca en macOS con el entorno que le da el trabajador). Con un proveedor
+real, el criterio queda cumplido en la parte de la unidad y no en la del vídeo, que no se ha renderizado ni validado con el
+trabajador real. Falta:
+
+- ejecutar las pruebas del vídeo de la demo ([PR #409](https://github.com/wasichai/elearning-backend/pull/409)): sin base de pruebas ni CI;
+- con el trabajador de render real, el render, la validación y la publicación del vídeo de la demo, y la ejecución con
+  OpenAI, que no tiene clave. El procedimiento está en [`docs/ai/evaluations/demo-unit/`](../ai/evaluations/demo-unit/README.md) ([#300](https://github.com/wasichai/elearning-backend/issues/300));
 - la primera ejecución real de la comparación de modelos, `aiEval` (RF-IA-09, [#410](https://github.com/wasichai/elearning-backend/issues/410));
 - los indicadores 7 y 8 (RF-IA-10), que esperan el feedback contextual de F6.
 

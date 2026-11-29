@@ -1,0 +1,242 @@
+{
+  "id": "5ed38d3d-ac58-4224-b391-efefef6ecd2f",
+  "status": "ACTIVA",
+  "enrolledAt": "2026-11-29T22:18:11.659333Z",
+  "course": { "slug": "demo-f5-20261129", "code": "DEMO-F5-20261129", "title": "Administración de anuncios" },
+  "version": 1,
+  "offering": { "code": "DEMO-F5-20261129-A", "status": "INSCRIPCION_ABIERTA", "startDate": "2026-11-29", "endDate": "2026-12-29", "timeZone": "America/Lima" },
+  "progress": { "completedLessons": 0, "totalLessons": 8, "percent": 0 },
+  "nextLesson": {
+    "id": "d8c8091f-a051-4774-b1be-42bcc32739de",
+    "title": "El tablón de anuncios y cómo llega un anuncio a la organización",
+    "unitOrder": 1,
+    "lessonOrder": 1
+  },
+  "certificateCode": null,
+  "units": [
+    {
+      "id": "62607a2f-36e3-4b3f-a5ff-5e94353c9df8",
+      "order": 1,
+      "title": "El tablón de anuncios y su ciclo de vida",
+      "description": "Introducción al tablón de anuncios, a cómo llega un anuncio a la organización y a qué sucede cuando se retira.",
+      "progress": { "completedLessons": 0, "totalLessons": 2, "percent": 0 },
+      "lessons": [
+        {
+          "id": "d8c8091f-a051-4774-b1be-42bcc32739de",
+          "order": 1,
+          "title": "El tablón de anuncios y cómo llega un anuncio a la organización",
+          "type": "LECTURA",
+          "durationMinutes": 15,
+          "summary": "Presenta qué es el tablón de anuncios, a quién llega un anuncio al publicarse y cuánto tiempo permanece visible.",
+          "completion": "EXPLICIT",
+          "progress": { "status": "NO_INICIADA", "startedAt": null, "completedAt": null, "evidence": null },
+          "resources": [
+            {
+              "id": "b9121d56-bded-4462-845f-5eb9171d1b1c",
+              "title": "El tablón de anuncios y cómo llega un anuncio a la organización",
+              "type": "HTML",
+              "version": 1,
+              "file": {
+                "name": "leccion-1-1.html",
+                "contentType": "application/octet-stream",
+                "size": 3577,
+                "url": "/api/objects/version_recurso/records/b9121d56-bded-4462-845f-5eb9171d1b1c/files/archivo"
+              }
+            }
+          ],
+          "assessment": null,
+          "lab": null
+        },
+        {
+          "id": "d5d24a83-c459-4d76-b5e7-572b8934b924",
+          "order": 2,
+          "title": "Qué ocurre al retirar un anuncio: el historial",
+          "type": "LECTURA",
+          "durationMinutes": 15,
+          "summary": "Explica el estado de retirado de un anuncio y la información que conserva el historial de anuncios retirados.",
+          "completion": "EXPLICIT",
+          "progress": { "status": "NO_INICIADA", "startedAt": null, "completedAt": null, "evidence": null },
+          "resources": [
+            {
+              "id": "a43ddc2c-8fdc-4d93-b462-b767c17c713c",
+              "title": "Qué ocurre al retirar un anuncio: el historial",
+              "type": "HTML",
+              "version": 1,
+              "file": {
+                "name": "leccion-1-2.html",
+                "contentType": "application/octet-stream",
+                "size": 4349,
+                "url": "/api/objects/version_recurso/records/a43ddc2c-8fdc-4d93-b462-b767c17c713c/files/archivo"
+              }
+            }
+          ],
+          "assessment": null,
+          "lab": null
+        }
+      ]
+    },
+    {
+      "id": "26772983-b564-4147-9444-cbf9277e34d8",
+      "order": 2,
+      "title": "Publicar un anuncio",
+      "description": "Aprendizaje y práctica del procedimiento para publicar un anuncio paso a paso.",
+      "progress": { "completedLessons": 0, "totalLessons": 2, "percent": 0 },
+      "lessons": [
+        {
+          "id": "43aca662-4781-40b6-b49d-35c9bb49a075",
+          "order": 1,
+          "title": "Procedimiento para publicar un anuncio",
+          "type": "LECTURA",
+          "durationMinutes": 25,
+          "summary": "Los cuatro pasos para publicar un anuncio y cómo comprobar que aparece en el tablón.",
+          "completion": "EXPLICIT",
+          "progress": { "status": "NO_INICIADA", "startedAt": null, "completedAt": null, "evidence": null },
+          "resources": [
+            {
+              "id": "0b865ffb-65d1-4a2b-b9e8-895c8050f41b",
+              "title": "Procedimiento para publicar un anuncio",
+              "type": "HTML",
+              "version": 1,
+              "file": {
+                "name": "leccion-2-1.html",
+                "contentType": "application/octet-stream",
+                "size": 3690,
+                "url": "/api/objects/version_recurso/records/0b865ffb-65d1-4a2b-b9e8-895c8050f41b/files/archivo"
+              }
+            }
+          ],
+          "assessment": null,
+          "lab": null
+        },
+        {
+          "id": "888e7bbd-222a-4bc3-9a7b-061be8746f52",
+          "order": 2,
+          "title": "Práctica de publicación de un anuncio",
+          "type": "EVALUACION",
+          "durationMinutes": 20,
+          "summary": "En el entorno de práctica, la persona participante publica un anuncio con título, texto y destinatarios indicados, siguiendo los cuatro pasos, y la persona evaluadora comprueba el resultado en el tablón.",
+          "completion": "ASSESSMENT",
+          "progress": { "status": "NO_INICIADA", "startedAt": null, "completedAt": null, "evidence": null },
+          "resources": [],
+          "assessment": {
+            "id": "e6f62ff0-e38c-4bc0-aa2d-3d1c6adb9975",
+            "title": "Práctica de publicación de un anuncio",
+            "maxAttempts": 1,
+            "timeLimitMinutes": null,
+            "passingPercent": 60,
+            "attemptsUsed": 0,
+            "openAttemptId": null,
+            "best": null
+          },
+          "lab": null
+        }
+      ]
+    },
+    {
+      "id": "b008a9a8-767b-4758-86da-4f789a5d935e",
+      "order": 3,
+      "title": "Retirar un anuncio y consultar el historial",
+      "description": "Aprendizaje y práctica del procedimiento para retirar un anuncio y consulta del historial de retirados.",
+      "progress": { "completedLessons": 0, "totalLessons": 4, "percent": 0 },
+      "lessons": [
+        {
+          "id": "9f2c3ce7-d86b-4940-b3eb-03a04add54d5",
+          "order": 1,
+          "title": "Procedimiento para retirar un anuncio",
+          "type": "LECTURA",
+          "durationMinutes": 20,
+          "summary": "Los tres pasos para retirar un anuncio y cómo comprobar que deja de verse en el tablón.",
+          "completion": "EXPLICIT",
+          "progress": { "status": "NO_INICIADA", "startedAt": null, "completedAt": null, "evidence": null },
+          "resources": [
+            {
+              "id": "84b0ada3-dd0f-438b-95e9-94615f958a88",
+              "title": "Procedimiento para retirar un anuncio",
+              "type": "HTML",
+              "version": 1,
+              "file": {
+                "name": "leccion-3-1.html",
+                "contentType": "application/octet-stream",
+                "size": 3010,
+                "url": "/api/objects/version_recurso/records/84b0ada3-dd0f-438b-95e9-94615f958a88/files/archivo"
+              }
+            }
+          ],
+          "assessment": null,
+          "lab": null
+        },
+        {
+          "id": "40157608-4bef-4f5a-ac24-1c88bad93d6c",
+          "order": 2,
+          "title": "Consultar el historial de anuncios retirados",
+          "type": "LECTURA",
+          "durationMinutes": 20,
+          "summary": "Cómo localizar un anuncio retirado en el historial e identificar la fecha y la persona que lo retiró.",
+          "completion": "EXPLICIT",
+          "progress": { "status": "NO_INICIADA", "startedAt": null, "completedAt": null, "evidence": null },
+          "resources": [
+            {
+              "id": "b13bc2fa-15d3-4805-95c5-0a8613ecd42b",
+              "title": "Consultar el historial de anuncios retirados",
+              "type": "HTML",
+              "version": 1,
+              "file": {
+                "name": "leccion-3-2.html",
+                "contentType": "application/octet-stream",
+                "size": 3271,
+                "url": "/api/objects/version_recurso/records/b13bc2fa-15d3-4805-95c5-0a8613ecd42b/files/archivo"
+              }
+            }
+          ],
+          "assessment": null,
+          "lab": null
+        },
+        {
+          "id": "625132b5-c243-4382-9b8e-76cacbdf967f",
+          "order": 3,
+          "title": "Cuestionario sobre el tablón y el ciclo de vida del anuncio",
+          "type": "EVALUACION",
+          "durationMinutes": 15,
+          "summary": "Preguntas breves sobre qué es el tablón, cuánto permanece un anuncio visible, a quién llega al publicarse y qué información conserva el historial.",
+          "completion": "ASSESSMENT",
+          "progress": { "status": "NO_INICIADA", "startedAt": null, "completedAt": null, "evidence": null },
+          "resources": [],
+          "assessment": {
+            "id": "220c05e9-bc95-44bb-8952-3f1ff793541d",
+            "title": "Cuestionario sobre el tablón y el ciclo de vida del anuncio",
+            "maxAttempts": 1,
+            "timeLimitMinutes": null,
+            "passingPercent": 60,
+            "attemptsUsed": 0,
+            "openAttemptId": null,
+            "best": null
+          },
+          "lab": null
+        },
+        {
+          "id": "eae127ba-6467-401d-9146-e2f226d5de60",
+          "order": 4,
+          "title": "Práctica de retirada y consulta del historial",
+          "type": "EVALUACION",
+          "durationMinutes": 20,
+          "summary": "La persona participante retira un anuncio indicado, verifica que ya no aparece en el tablón y localiza en el historial la fecha y la persona que lo retiró.",
+          "completion": "ASSESSMENT",
+          "progress": { "status": "NO_INICIADA", "startedAt": null, "completedAt": null, "evidence": null },
+          "resources": [],
+          "assessment": {
+            "id": "f0a09d46-552f-4c3e-98d8-6ae0defa960a",
+            "title": "Práctica de retirada y consulta del historial",
+            "maxAttempts": 1,
+            "timeLimitMinutes": null,
+            "passingPercent": 60,
+            "attemptsUsed": 0,
+            "openAttemptId": null,
+            "best": null
+          },
+          "lab": null
+        }
+      ]
+    }
+  ],
+  "achievements": []
+}

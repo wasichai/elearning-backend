@@ -11,16 +11,18 @@ trabajador de render de verdad (Remotion y `ffprobe`), que cuesta dinero y no es
 
 ## Estado
 
-| Proveedor | Fecha | Commit | Modelos | Resultado | Coste |
-| --------- | ----- | ------ | ------- | --------- | ----- |
-| Anthropic | —     | —      | —       | pendiente | —     |
-| OpenAI    | —     | —      | —       | pendiente | —     |
+| Proveedor | Fecha      | Commit                          | Modelos                                                                               | Resultado                                                                                                                 | Coste        |
+| --------- | ---------- | ------------------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| Anthropic | 2026-11-29 | `0beb655` (fuente en `9a2ec14`) | `claude-haiku-5-5` (análisis, opinión), `claude-sonnet-5-5` (diseño, borrador, guion) | [publicada y en el aula; opinión `INVALID_OUTPUT` ×2; render `FALLIDO` en `ffprobe`](ejecuciones/2026-11-29-anthropic.md) | 0,120838 USD |
+| OpenAI    | —          | —                               | —                                                                                     | pendiente                                                                                                                 | —            |
 
-**Pendiente: ejecución con credenciales.** Ninguna de las dos se ha ejecutado: el entorno donde se entregó #300 no tiene
-claves de proveedor. No hay cifras ni salidas inventadas en este directorio; quien tenga claves sigue el procedimiento,
-copia la plantilla a `ejecuciones/<AAAA-MM-DD>-<proveedor>.md`, la rellena con lo que de verdad salió y actualiza la tabla.
-Hasta entonces el segundo criterio de #300 queda sin cumplir. A 2026-11-29 sigue igual: los pasos del vídeo (7) se añadieron
-al procedimiento, pero tampoco se han ejecutado con un proveedor real ni con el trabajador de render de verdad.
+**Anthropic, 2026-11-29** ([ejecución](ejecuciones/2026-11-29-anthropic.md)): la unidad recorre de verdad brief →
+análisis → diseño → borrador → validación → corrección → revisión → aprobación por otra persona → publicación y la lee un
+estudiante matriculado, por 0,12 USD. Dos pasos no terminaron bien y se documentan tal cual: la opinión de consistencia
+(`INVALID_OUTPUT` las dos veces) y el render del vídeo con el trabajador real (`FALLIDO`, porque el `ffprobe` de Remotion no
+arranca en macOS con el entorno que le da el trabajador). Así que el vídeo no se ha validado, previsualizado ni publicado
+con el trabajador real. **OpenAI: pendiente**, porque no hay clave. Hasta que el vídeo pase por el trabajador real, el
+segundo criterio de #300 solo se cumple en parte.
 
 ## Fuente
 
@@ -65,6 +67,10 @@ Con el entorno de [getting-started](../../../development/getting-started.md) (Po
    export LMS_JOBS_LEASE=35m                         # mayor que LMS_RENDER_TIMEOUT (30 min) o no arranca
    # …y la tarifa del modelo del guion (lms.ai.models.<proveedor>.script) en otra entrada LMS_AI_RATES_<n>_*
    ```
+
+   Sin Docker, en macOS, el `ffprobe` que trae Remotion no arranca con el entorno que le da el trabajador (solo
+   `LD_LIBRARY_PATH`) y el render acaba `FALLIDO` ([ejecución de 2026-11-29](ejecuciones/2026-11-29-anthropic.md)). Ahí
+   hay que pasarle otro con `FFPROBE`.
 
 2. En otra terminal, el modelo y la demo (usuarios `creador`, `revisor` y `estudiante` de la organización `demo`):
 
@@ -112,7 +118,8 @@ Con el entorno de [getting-started](../../../development/getting-started.md) (Po
    ```
 
 5. Revisión, aprobación y publicación. Las lecturas generadas son versiones de recurso en `BORRADOR`: la autora las envía,
-   el revisor las aprueba y quien publica las publica, como la versión del curso:
+   el revisor las aprueba y quien publica las publica, como la versión del curso. En la ejecución de 2026-11-29, el `submit`
+   de la primera línea dio `409` mientras esas versiones seguían en `BORRADOR`, y `EN_REVISION` después del bucle:
 
    ```bash
    call $AUTHOR POST /api/lms/studio/versions/$VERSION/submit -d '{}' | jq .status          # EN_REVISION

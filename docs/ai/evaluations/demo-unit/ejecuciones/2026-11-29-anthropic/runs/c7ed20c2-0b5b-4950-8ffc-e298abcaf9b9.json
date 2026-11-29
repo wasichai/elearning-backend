@@ -1,0 +1,91 @@
+{
+  "id": "c7ed20c2-0b5b-4950-8ffc-e298abcaf9b9",
+  "organizationId": "00000000-0000-0000-0000-000000000001",
+  "jobId": "014634dc-78bd-448d-84ec-ea4d2f598bd3",
+  "step": "SOURCE_ANALYSIS",
+  "requestedBy": "09e9438a-9dc8-443a-9317-7579eb685309",
+  "courseId": "ecd06f21-f642-45a3-b610-e23c9bb2e4a7",
+  "unitId": null,
+  "versionId": null,
+  "objective": "Extract the concepts and procedures, with their provenance, of the sources of the brief «Administración de anuncios»",
+  "inputs": {
+    "level": "INICIAL",
+    "topic": "Administración de anuncios",
+    "briefId": "9322e869-79b3-4896-8b44-5bbd2f92214c",
+    "sources": ["wasichai/elearning-backend@9a2ec14acab58aba35000842c6e2087a3d0399cb:docs/ai/evaluations/demo-unit/fuente/manual.adoc"],
+    "audience": "Personal administrativo",
+    "language": "es",
+    "objectives": "Publicar un anuncio\nRetirarlo"
+  },
+  "sources": [
+    {
+      "ref": "wasichai/elearning-backend@9a2ec14acab58aba35000842c6e2087a3d0399cb:docs/ai/evaluations/demo-unit/fuente/manual.adoc",
+      "sha256": "001a1f12ac4f7c89b58364df39f31c06afae8d62463e7dcf899cf592d835f3b7"
+    },
+    {
+      "ref": "wasichai/elearning-backend@9a2ec14acab58aba35000842c6e2087a3d0399cb:docs/ai/evaluations/demo-unit/fuente/capitulos/anuncios.adoc",
+      "sha256": "f2e4c8bdb2e97b2b48ecdee308b419610bb91ca6892975bbb89860559cbe969a"
+    }
+  ],
+  "generator": "MODEL",
+  "provider": "anthropic",
+  "model": "claude-haiku-5-5",
+  "modelSettings": {
+    "maxTokens": 8000,
+    "temperature": null,
+    "effort": null
+  },
+  "promptVersion": "source-analysis@1",
+  "templateVersion": "source-analysis@1",
+  "idempotencyKey": "SOURCE_ANALYSIS:e6bab4d67d5bb9105cf8c1c56f07a8dd83d1670e6f2af79467ed0b7091847b03",
+  "attempt": 1,
+  "status": "SUCCEEDED",
+  "output": {
+    "concepts": [
+      {
+        "name": "Tablón de anuncios",
+        "quote": "queda en el tablón hasta que alguien lo retira",
+        "source": "wasichai/elearning-backend@9a2ec14acab58aba35000842c6e2087a3d0399cb:docs/ai/evaluations/demo-unit/fuente/capitulos/anuncios.adoc#_publicar_un_anuncio",
+        "summary": "Lugar donde los anuncios publicados permanecen visibles para la organización hasta que se retiran."
+      },
+      {
+        "name": "Historial de anuncios retirados",
+        "quote": "queda en el historial con la fecha y la persona que lo retiró",
+        "source": "wasichai/elearning-backend@9a2ec14acab58aba35000842c6e2087a3d0399cb:docs/ai/evaluations/demo-unit/fuente/capitulos/anuncios.adoc#_retirar_un_anuncio",
+        "summary": "Registro que conserva los anuncios retirados, indicando la fecha de retirada y la persona que los retiró."
+      }
+    ],
+    "procedures": [
+      {
+        "name": "Publicar un anuncio",
+        "quote": "Un anuncio llega a toda la organización en cuanto se publica",
+        "steps": ["Abrir el panel de anuncios.", "Escribir el título y el texto del anuncio.", "Elegir a quién va dirigido.", "Pulsar Publicar."],
+        "source": "wasichai/elearning-backend@9a2ec14acab58aba35000842c6e2087a3d0399cb:docs/ai/evaluations/demo-unit/fuente/capitulos/anuncios.adoc#_publicar_un_anuncio"
+      },
+      {
+        "name": "Retirar un anuncio",
+        "quote": "Un anuncio retirado deja de verse en el tablón",
+        "steps": ["Abrir el anuncio en el tablón.", "Pulsar Retirar.", "Confirmar la retirada."],
+        "source": "wasichai/elearning-backend@9a2ec14acab58aba35000842c6e2087a3d0399cb:docs/ai/evaluations/demo-unit/fuente/capitulos/anuncios.adoc#_retirar_un_anuncio"
+      }
+    ]
+  },
+  "validations": {
+    "concepts": 2,
+    "discarded": [],
+    "procedures": 2
+  },
+  "error": null,
+  "inputTokens": 1667,
+  "outputTokens": 1262,
+  "cost": {
+    "amount": 0.000798,
+    "currency": "USD",
+    "inputPerMillion": 0.1,
+    "outputPerMillion": 0.5,
+    "rateSince": "2026-11-29"
+  },
+  "startedAt": "2026-11-29T22:12:23.087811Z",
+  "finishedAt": "2026-11-29T22:12:28.250330Z",
+  "interventions": []
+}
