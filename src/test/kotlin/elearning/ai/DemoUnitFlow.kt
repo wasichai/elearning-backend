@@ -2,6 +2,7 @@ package elearning.ai
 
 import elearning.jobs.JobRunner
 import elearning.learning.ClassroomApiTestSupport
+import elearning.media.video.RenderWorkerDouble
 import kotlinx.coroutines.reactor.awaitSingle
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -22,7 +23,9 @@ import java.util.UUID
 
 // la unidad de demostración de extremo a extremo (E38.1, #300), el cierre de la Fase 5: brief → análisis → diseño → borrador →
 // validación → corrección → revisión → aprobación por una persona distinta del autor → publicación, y la unidad en el aula de
-// un estudiante matriculado. Todo por la API y con las cuentas de cada papel, como lo haría la interfaz; la cola se mueve a mano.
+// un estudiante matriculado; después, el vídeo de la unidad: su guion, su render (con el doble del trabajador), su validación
+// contra el guion, su previsualización y su propio flujo editorial hasta publicarlo. Todo por la API y con las cuentas de cada
+// papel, como lo haría la interfaz; la cola se mueve a mano.
 // La recorren DemoUnitApiTest (sin claves, con el doble determinista) y DemoUnitProviderApiTest (Embabel contra el doble HTTP
 // de Anthropic y de OpenAI); cada una comprueba aparte lo propio de su generador.
 //
@@ -49,10 +52,12 @@ internal class DemoUnitFlow(
     class Result(
         val course: String,
         val version: String,
-        // la ejecución de cada paso de IA, por paso: SOURCE_ANALYSIS, COURSE_DESIGN, LESSON_DRAFT
+        // la ejecución de cada paso de IA, por paso: SOURCE_ANALYSIS, COURSE_DESIGN, LESSON_DRAFT y SCRIPT
         val runs: Map<String, JsonNode>,
         // los dos informes de validación: antes y después de la corrección menor de la autora
         val reports: List<JsonNode>,
+        // el render del vídeo de la unidad, HECHO (GET /api/lms/studio/video-renders/{id})
+        val video: JsonNode,
     )
 
     // los pasos de IA y las validaciones que otra clase dejó pendientes cuentan para la concurrencia y el tope por persona
@@ -177,7 +182,10 @@ internal class DemoUnitFlow(
                 assertTrue(html.contains(LessonDraftFixtures.MARK), html)
                 assertFalse(html.contains("<script"), html)
             }
-            return Result(course, version, runs, listOf(first, second))
+
+            // 11. el vídeo de la unidad (F5: «su vídeo se renderiza y valida»)
+            val (script, video) = video(author, reviewer, authorId, brief, learner, generator)
+            return Result(course, version, runs + ("SCRIPT" to script), listOf(first, second), video)
         } finally {
             // fuera del catálogo de las demás pruebas
             runBlocking {
@@ -187,6 +195,112 @@ internal class DemoUnitFlow(
                 }
             }
         }
+    }
+
+    // el vídeo de la unidad. El guion sale del mismo brief que la unidad, porque el paso SCRIPT parte de un brief LISTO y no de
+    // una lección (RF-MED-01), y va a una versión en BORRADOR de un recurso VIDEO de la autora. El render lo pide la autora con
+    // ese guion y lo hace el doble del trabajador (RenderWorkerDouble), que contesta con la duración y los subtítulos del guion;
+    // la plataforma valida el informe de ffprobe y el VTT contra el guion (RF-MED-03) y solo entonces guarda el vídeo en una
+    // versión nueva en BORRADOR. Esa versión la previsualiza el revisor antes de decidir y pasa el mismo flujo que las lecturas:
+    // la autora la envía, el revisor la aprueba y quien publica la publica. Devuelve la ejecución del guion y el render
+    private fun video(
+        author: String,
+        reviewer: String,
+        authorId: String,
+        brief: String,
+        learner: String,
+        generator: String,
+    ): Pair<JsonNode, JsonNode> {
+        val resource = created(author, "recurso", mapOf("titulo" to "Vídeo: administración de anuncios", "tipo" to "VIDEO", "idioma" to "es"))
+        val draft = created(author, "version_recurso", mapOf("recurso" to resource, "numero" to 1, "autor_id" to authorId))
+
+        // el guion: una ejecución SCRIPT con el generador que toca, guardado como la primera versión del guion de ese borrador
+        val request = mapOf("briefId" to brief, "versionId" to draft, "targetSeconds" to VIDEO_SECONDS)
+        val run = step(author, "/api/lms/ai/scripts", request, "video-script.json", "SCRIPT", generator)
+        val stored = list(author, "guion_video", "version_recurso", draft).single()["attributes"]
+        assertEquals(1, stored["numero"].asInt())
+        assertEquals(run["id"].asString(), stored["ejecucion_agente_id"].asString())
+        assertEquals(VIDEO_SECONDS, stored["duracion_segundos"].asInt())
+        val script = json.readTree(stored["guion"].asString())
+        val subtitles = stored["subtitulos_vtt"].asString().toByteArray()
+
+        // el render: solo quien puede crear versiones de recurso lo pide; el estudiante, no
+        assertEquals(HttpStatus.FORBIDDEN, renderOf(learner, resource, script).first)
+        val (status, queued) = renderOf(author, resource, script)
+        assertEquals(HttpStatus.ACCEPTED, status, queued.toString())
+        assertEquals("PENDIENTE", queued!!["status"].asString())
+        assertEquals(VIDEO_SECONDS, queued["durationSeconds"].asInt())
+        val job = queued["id"].asString()
+        RenderWorkerDouble.reset()
+        RenderWorkerDouble.stubRender(job, VIDEO_SECONDS, subtitles)
+        drain()
+        val done = ok(call(HttpMethod.GET, author, "/api/lms/studio/video-renders/$job"))
+        assertEquals("HECHO", done["status"].asString(), done.toString())
+        assertEquals(RenderWorkerDouble.VIDEO_SHA256, done["video"]["sha256"].asString())
+        assertEquals(RenderWorkerDouble.sha256(subtitles), done["subtitles"]["sha256"].asString())
+        // al trabajador le llega el guion guardado, tal cual y con el secreto; nada más que ese render
+        val sent =
+            RenderWorkerDouble.server.allServeEvents
+                .filter { it.request.method.value() == "PUT" }
+                .map { it.request }
+        assertEquals(listOf("/renders/$job"), sent.map { it.url })
+        assertEquals("Bearer ${RenderWorkerDouble.TOKEN}", sent.single().getHeader("Authorization"))
+        assertEquals(script, json.readTree(sent.single().bodyAsString)["guion"])
+
+        // el vídeo validado, en una versión nueva en BORRADOR a nombre de la autora, con sus artefactos MP4 y VTT; el guion
+        // sigue en su borrador
+        val rendered = done["versionId"].asString()
+        assertEquals(2, done["versionNumber"].asInt())
+        val version = attributes(author, "version_recurso", rendered)
+        assertEquals("BORRADOR", version["estado"].asString())
+        assertEquals(authorId, version["autor_id"].asString())
+        assertEquals(RenderWorkerDouble.VIDEO_SHA256, version["video"]["sha256"].asString())
+        val artifacts =
+            list(author, "artefacto_generado", "version_recurso", rendered).associate { it["attributes"]["formato"].asString() to it["attributes"] }
+        assertEquals(setOf("MP4", "VTT"), artifacts.keys)
+        val parameters = json.readTree(artifacts.getValue("MP4")["parametros"].asString())
+        assertEquals(json.readTree("""{"resolucion": "1280x720", "fps": 30, "duracionSegundos": $VIDEO_SECONDS}"""), parameters)
+        assertEquals(RenderWorkerDouble.sha256(subtitles), artifacts.getValue("VTT")["sha256"].asString())
+
+        // revisión: la autora la envía y el revisor la previsualiza antes de decidir; quien la lee sin decidir (un docente
+        // con VER_TODAS) no la ve reproducida (403) y el estudiante no sabe que existe (404)
+        assertEquals(HttpStatus.OK, patch(author, "version_recurso", rendered, mapOf("estado" to "EN_REVISION")))
+        val (previewed, bytes) = preview(reviewer, rendered)
+        assertEquals(HttpStatus.OK, previewed)
+        assertTrue(RenderWorkerDouble.VIDEO.contentEquals(bytes), "la previsualización es el vídeo validado")
+        assertEquals(HttpStatus.FORBIDDEN, preview(account(listOf("DOCENTE")), rendered).first)
+        assertEquals(HttpStatus.NOT_FOUND, preview(learner, rendered).first)
+
+        // aprobación por otra persona y publicación por quien publica, como las lecturas
+        assertEquals(HttpStatus.FORBIDDEN, patch(author, "version_recurso", rendered, mapOf("estado" to "APROBADA")))
+        assertEquals(HttpStatus.OK, patch(reviewer, "version_recurso", rendered, mapOf("estado" to "APROBADA")))
+        for (token in listOf(author, reviewer)) assertEquals(HttpStatus.FORBIDDEN, patch(token, "version_recurso", rendered, mapOf("estado" to "PUBLICADA")))
+        assertEquals(HttpStatus.OK, patch(admin, "version_recurso", rendered, mapOf("estado" to "PUBLICADA")))
+        val published = attributes(admin, "version_recurso", rendered)
+        assertEquals("PUBLICADA", published["estado"].asString())
+        assertEquals(RenderWorkerDouble.VIDEO_SHA256, published["video"]["sha256"].asString())
+        return run to done
+    }
+
+    private fun renderOf(
+        token: String,
+        resource: String,
+        script: JsonNode,
+    ) = call(HttpMethod.POST, token, "/api/lms/studio/resources/$resource/video-renders", mapOf("guion" to json.treeToValue(script, Map::class.java)))
+
+    private fun preview(
+        token: String,
+        version: String,
+    ): Pair<HttpStatus, ByteArray> {
+        val r =
+            client
+                .get()
+                .uri("/api/lms/studio/resource-versions/$version/video")
+                .header("Authorization", token)
+                .exchange()
+                .expectBody(ByteArray::class.java)
+                .returnResult()
+        return HttpStatus.valueOf(r.status.value()) to (r.responseBody ?: ByteArray(0))
     }
 
     // encola un paso, mueve la cola y devuelve su ejecución SUCCEEDED, con el generador que toca
@@ -337,5 +451,10 @@ internal class DemoUnitFlow(
     private fun ok(result: Pair<HttpStatus, JsonNode?>): JsonNode {
         assertEquals(HttpStatus.OK, result.first, result.second.toString())
         return result.second!!
+    }
+
+    companion object {
+        // la duración del guion del vídeo: la de las respuestas de los proveedores (…-video-script.json)
+        const val VIDEO_SECONDS = VideoScriptProviderApiTest.TARGET
     }
 }

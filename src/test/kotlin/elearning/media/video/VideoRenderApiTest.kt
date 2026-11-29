@@ -1,10 +1,6 @@
 package elearning.media.video
 
-import com.github.tomakehurst.wiremock.WireMockServer
 import com.github.tomakehurst.wiremock.client.WireMock.aResponse
-import com.github.tomakehurst.wiremock.client.WireMock.any
-import com.github.tomakehurst.wiremock.client.WireMock.anyUrl
-import com.github.tomakehurst.wiremock.client.WireMock.delete
 import com.github.tomakehurst.wiremock.client.WireMock.deleteRequestedFor
 import com.github.tomakehurst.wiremock.client.WireMock.equalTo
 import com.github.tomakehurst.wiremock.client.WireMock.get
@@ -13,9 +9,15 @@ import com.github.tomakehurst.wiremock.client.WireMock.put
 import com.github.tomakehurst.wiremock.client.WireMock.putRequestedFor
 import com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo
 import com.github.tomakehurst.wiremock.client.WireMock.urlPathMatching
-import com.github.tomakehurst.wiremock.core.WireMockConfiguration.options
 import elearning.LmsApiTest
 import elearning.jobs.JobRunner
+import elearning.media.video.RenderWorkerDouble.REPORT
+import elearning.media.video.RenderWorkerDouble.SUBTITLES
+import elearning.media.video.RenderWorkerDouble.SUBTITLES_SHA256
+import elearning.media.video.RenderWorkerDouble.TOKEN
+import elearning.media.video.RenderWorkerDouble.VIDEO
+import elearning.media.video.RenderWorkerDouble.VIDEO_SHA256
+import elearning.media.video.RenderWorkerDouble.sha256
 import kotlinx.coroutines.reactor.awaitSingle
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Assertions.assertArrayEquals
@@ -31,18 +33,13 @@ import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
 import org.springframework.test.context.TestPropertySource
 import tools.jackson.databind.JsonNode
-import tools.jackson.databind.json.JsonMapper
 import tools.jackson.databind.node.ObjectNode
 import java.io.File
-import java.security.MessageDigest
-import java.util.HexFormat
 import java.util.UUID
 import kotlin.concurrent.thread
 
-private const val TOKEN = "a-shared-secret-for-the-render-worker-tests"
-
-// el render de vídeo con el render encendido (ADR-0040, RF-MED-02, criterios de #297). El trabajador es un WireMock que
-// hace de render-worker y tarda en contestar, como un render de verdad: así se ve que lo que pasa del límite de concurrencia
+// el render de vídeo con el render encendido (ADR-0040, RF-MED-02, criterios de #297). El trabajador es su doble
+// (RenderWorkerDouble), un WireMock que hace de render-worker y aquí tarda en contestar, como un render de verdad: así se ve que lo que pasa del límite de concurrencia
 // espera en la cola y que la API sigue respondiendo mientras tanto. La cola se mueve a mano con runOnce
 @TestPropertySource(
     properties = [
@@ -73,8 +70,7 @@ class VideoRenderApiTest : LmsApiTest() {
     @BeforeEach
     fun cleanWorker() {
         drain()
-        worker.resetAll()
-        stubWorker()
+        RenderWorkerDouble.reset(delayMillis = WORKER_DELAY_MILLIS.toInt())
     }
 
     private fun drain() =
@@ -484,61 +480,13 @@ class VideoRenderApiTest : LmsApiTest() {
         assertEquals(HttpStatus.OK, patchVersion(version, reviewer, mapOf("estado" to "APROBADA")).first)
     }
 
-    private fun stubWorker() {
-        worker.stubFor(
-            put(urlPathMatching("/renders/[0-9a-f-]+"))
-                .atPriority(5)
-                .willReturn(aResponse().withStatus(200).withBody(REPORT).withFixedDelay(WORKER_DELAY_MILLIS.toInt())),
-        )
-        worker.stubFor(get(urlPathMatching("/renders/[0-9a-f-]+/video\\.mp4")).willReturn(aResponse().withStatus(200).withBody(VIDEO)))
-        worker.stubFor(get(urlPathMatching("/renders/[0-9a-f-]+/subtitulos\\.vtt")).willReturn(aResponse().withStatus(200).withBody(SUBTITLES)))
-        worker.stubFor(delete(urlPathMatching("/renders/[0-9a-f-]+")).willReturn(aResponse().withStatus(204)))
-        worker.stubFor(any(anyUrl()).atPriority(10).willReturn(aResponse().withStatus(404)))
-    }
-
     companion object {
         const val WORKER_DELAY_MILLIS = 1_500L
 
-        val VIDEO = "a fake mp4: the worker double never renders".toByteArray()
-        val SUBTITLES = "WEBVTT\n".toByteArray()
-        val VIDEO_SHA256 = sha256(VIDEO)
-        val SUBTITLES_SHA256 = sha256(SUBTITLES)
-
-        // la salida real de ffprobe sobre un H.264 de 1280x720, 30 fps y 3 s sin audio (RenderedVideoCheckTest), con el tamaño
-        // del vídeo de mentira
-        private val FFPROBE =
-            JsonMapper.builder().build().readTree(VideoRenderApiTest::class.java.getResource("/render/ffprobe/ok.json")!!.readText()).also {
-                (it.get("format") as ObjectNode).put("size", VIDEO.size.toString())
-            }
-
-        // el informe de render-worker (src/server.mjs) para un vídeo de 3 s
-        val REPORT =
-            """
-            {
-              "trabajo": "ignored",
-              "video": {"archivo": "video.mp4", "sha256": "$VIDEO_SHA256", "bytes": ${VIDEO.size}},
-              "subtitulos": {"archivo": "subtitulos.vtt", "sha256": "$SUBTITLES_SHA256", "bytes": ${SUBTITLES.size}},
-              "duracionSegundos": 3,
-              "salida": {"resolucion": "1280x720", "fps": 30},
-              "ffprobe": $FFPROBE,
-              "versiones": {"trabajador": "0.1.0", "remotion": "4.0.540"},
-              "milisegundos": 1500
-            }
-            """.trimIndent()
-
-        private val worker: WireMockServer by lazy {
-            WireMockServer(options().bindAddress("127.0.0.1").dynamicPort()).also { server ->
-                server.start()
-                Runtime.getRuntime().addShutdownHook(Thread { server.stop() })
-            }
-        }
+        private val worker get() = RenderWorkerDouble.server
 
         @JvmStatic
         @DynamicPropertySource
-        fun workerUrl(registry: DynamicPropertyRegistry) {
-            registry.add("lms.render.worker-url") { "http://127.0.0.1:${worker.port()}" }
-        }
-
-        fun sha256(bytes: ByteArray) = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes))
+        fun workerUrl(registry: DynamicPropertyRegistry) = RenderWorkerDouble.register(registry)
     }
 }

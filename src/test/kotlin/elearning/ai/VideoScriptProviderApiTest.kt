@@ -165,6 +165,10 @@ abstract class VideoScriptProviderApiTest(
 
         // la duración de los guiones de src/test/resources/ai/*/…-video-script*.json
         const val TARGET = 60
+
+        // lms.ai.models.<proveedor>.script de application.yml
+        const val ANTHROPIC_SCRIPT_MODEL = "claude-sonnet-5-5"
+        const val OPENAI_SCRIPT_MODEL = "gpt-6.1-sol"
     }
 }
 
@@ -172,8 +176,7 @@ abstract class VideoScriptProviderApiTest(
 class VideoScriptAnthropicApiTest :
     VideoScriptProviderApiTest(
         provider = "anthropic",
-        // lms.ai.models.anthropic.script de application.yml
-        model = "claude-sonnet-5-5",
+        model = VideoScriptProviderApiTest.ANTHROPIC_SCRIPT_MODEL,
         replies = ProviderDouble::anthropicReplies,
         requests = ProviderDouble::anthropicRequests,
         script = "messages-video-script.json",
@@ -187,7 +190,7 @@ class VideoScriptAnthropicApiTest :
 class VideoScriptOpenAiApiTest :
     VideoScriptProviderApiTest(
         provider = "openai",
-        model = "gpt-6.1-sol",
+        model = VideoScriptProviderApiTest.OPENAI_SCRIPT_MODEL,
         replies = ProviderDouble::openAiReplies,
         requests = ProviderDouble::openAiRequests,
         script = "responses-video-script.json",

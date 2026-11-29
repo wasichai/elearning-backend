@@ -4,6 +4,7 @@ import elearning.LmsApiTest
 import elearning.ai.SourceAnalysisFixtures.CHAPTER
 import elearning.ai.SourceAnalysisFixtures.ROOT
 import elearning.jobs.JobRunner
+import elearning.media.video.RenderWorkerDouble
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
@@ -11,12 +12,15 @@ import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.context.annotation.Import
 import org.springframework.r2dbc.core.DatabaseClient
+import org.springframework.test.context.DynamicPropertyRegistry
+import org.springframework.test.context.DynamicPropertySource
 import org.springframework.test.context.TestPropertySource
 import wasichai.core.data.RecordService
 
 // la unidad de demostración de extremo a extremo sin claves (E38.1, #300): toda la canalización con el doble determinista,
-// sin red ni proveedor, hasta el aula de un estudiante matriculado (DemoUnitFlow). Es lo que corre CI, que no tiene claves.
-// Las anotaciones son las de LessonDraftApiTest a propósito: las dos clases comparten contexto de Spring
+// sin red ni proveedor, hasta el aula de un estudiante matriculado, y el vídeo de la unidad renderizado por el doble del
+// trabajador (RenderWorkerDouble), validado y publicado (DemoUnitFlow). Es lo que corre CI, que no tiene claves ni Remotion.
+// El render encendido le da su propio contexto de Spring
 @Import(SourceAnalysisFixtures.FakeSource::class, LessonDraftFixtures.FakeRenderer::class)
 @TestPropertySource(
     properties = [
@@ -25,6 +29,9 @@ import wasichai.core.data.RecordService
         "lms.jobs.scheduling=false",
         "lms.jobs.backoff=0s",
         "lms.importer.allowed-sources=acme/manuales",
+        "lms.render.enabled=true",
+        "lms.render.worker-token=${RenderWorkerDouble.TOKEN}",
+        "lms.render.timeout=1m",
     ],
 )
 class DemoUnitApiTest : LmsApiTest() {
@@ -78,7 +85,7 @@ class DemoUnitApiTest : LmsApiTest() {
     }
 
     @Test
-    fun `without keys the double takes a brief to a published unit that an enrolled student reads in the classroom`() {
+    fun `without keys the double takes a brief to a published unit that an enrolled student reads in the classroom, and to its validated video`() {
         // ni proveedor ni modelo: todo lo genera el doble determinista
         assertEquals(false, status.available)
 
@@ -100,5 +107,13 @@ class DemoUnitApiTest : LmsApiTest() {
         }
         // sin proveedor, la opinión de consistencia se omite y el informe lo dice
         assertTrue(result.reports.all { it["opinion"]["reason"].asString() == "NO_PROVIDER" })
+        // el guion del vídeo también es del doble, con la versión de su instrucción
+        assertEquals(ScriptPrompt.VERSION, result.runs.getValue("SCRIPT")["promptVersion"].asString())
+    }
+
+    companion object {
+        @JvmStatic
+        @DynamicPropertySource
+        fun renderWorker(registry: DynamicPropertyRegistry) = RenderWorkerDouble.register(registry)
     }
 }
