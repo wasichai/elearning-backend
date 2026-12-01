@@ -215,6 +215,108 @@ class CatalogListApiTest : LmsApiTest() {
         assertEquals(3, second["totalPages"].asInt())
     }
 
+    // ADR-0047. la demo: sistemas-municipales (orden 1: SRTM y TRAMITE), gestion-social (2: SGSPE) e ia-aplicada (3: IA y
+    // CORTO). por nombre irían al revés: gestión, inteligencia, sistemas
+    private fun JsonNode.categories(): List<String?> = this["content"].values().map { it["category"]?.takeIf { c -> !c.isNull }?.get("slug")?.asString() }
+
+    // todas las páginas de una consulta, en orden
+    private fun pages(query: String): List<JsonNode> {
+        val first = list("$query&page=0")
+        return listOf(first) + (1 until first["totalPages"].asInt()).map { list("$query&page=$it") }
+    }
+
+    // cada colección forma un único tramo: una vez que se deja, no vuelve
+    private fun assertRuns(categories: List<String?>) {
+        val runs = categories.fold(mutableListOf<String?>()) { acc, c -> acc.apply { if (isEmpty() || last() != c) add(c) } }
+        assertEquals(runs.distinct(), runs, "una colección reaparece: $categories")
+    }
+
+    @Test
+    fun `sorting by collection follows the category order, then upcoming`() {
+        val page = list("?sort=collection&size=50")
+        val demo = page["content"].values().filter { it["code"].asString() in DEMO }
+
+        assertEquals(
+            listOf("sistemas-municipales", "gestion-social", "ia-aplicada"),
+            demo.map { it["category"]["slug"].asString() }.distinct(),
+        )
+        assertRuns(page.categories())
+        // dentro de una colección, el mismo orden que upcoming
+        val upcoming = list("?sort=upcoming&size=50").codes()
+        demo.groupBy { it["category"]["slug"].asString() }.values.forEach { group ->
+            val codes = group.map { it["code"].asString() }
+            assertEquals(upcoming.filter { it in codes }, codes)
+        }
+        assertEquals(list("?sort=upcoming").codes(), list().codes(), "sin sort sigue siendo upcoming")
+    }
+
+    @Test
+    fun `a collection cut by the page continues on the next one and never comes back`() {
+        val pages = pages("?sort=collection&size=2")
+        val all = pages.flatMap { it.codes() }
+
+        assertEquals(list("?sort=collection&size=50").codes(), all, "la paginación es determinista: ni repite ni salta")
+        assertRuns(pages.flatMap { it.categories() })
+        // con la demo, ia-aplicada empieza al final de la página 1 y sigue en la 2
+        assertTrue(
+            pages.zipWithNext().any { (a, b) -> a.categories().last() == b.categories().first() },
+            "ninguna colección cruza de página: ${pages.map { it.categories() }}",
+        )
+    }
+
+    @Test
+    fun `courses without a collection go last, and so do categories without an order`() {
+        runBlocking {
+            // dos filas copiadas de SGSPE: una sin categoría y otra en una categoría sin orden cuyo nombre va primero
+            for ((suffix, category) in listOf("SIN" to null, "AAA" to "aaa-sin-orden")) {
+                db
+                    .sql(
+                        """
+                        INSERT INTO lms.catalogo_publicado
+                            (organizacion, slug, codigo, titulo, resumen, categoria_slug, categoria_nombre, categoria_orden, nivel, modalidad, semanas,
+                             inicios, fines, ficha, hash)
+                        SELECT organizacion, slug || '-' || lower(:suffix), codigo || '-' || :suffix, 'Aaa ' || titulo, resumen,
+                               CAST(:category AS text), CASE WHEN CAST(:category AS text) IS NULL THEN NULL ELSE 'Aaa sin orden' END, NULL,
+                               nivel, modalidad, semanas, inicios, fines,
+                               jsonb_set(jsonb_set(jsonb_set(ficha, '{slug}', to_jsonb(slug || '-' || lower(:suffix))), '{code}', to_jsonb(codigo || '-' || :suffix)),
+                                         '{category}', CASE WHEN CAST(:category AS text) IS NULL THEN 'null'::jsonb
+                                                            ELSE jsonb_build_object('slug', CAST(:category AS text), 'name', 'Aaa sin orden') END),
+                               'x'
+                        FROM lms.catalogo_publicado WHERE codigo = 'SGSPE-101'
+                        """.trimIndent(),
+                    ).bind("suffix", suffix)
+                    .let { if (category == null) it.bindNull("category", String::class.java) else it.bind("category", category) }
+                    .fetch()
+                    .rowsUpdated()
+                    .awaitSingle()
+            }
+        }
+        try {
+            val page = list("?sort=collection&size=50")
+            assertEquals(listOf("SGSPE-101-AAA", "SGSPE-101-SIN"), page.codes().takeLast(2))
+            assertEquals(listOf("aaa-sin-orden", null), page.categories().takeLast(2))
+            assertRuns(page.categories())
+
+            val facets = page["facets"]["categories"].values()
+            assertEquals(
+                listOf("sistemas-municipales", "gestion-social", "ia-aplicada", "aaa-sin-orden"),
+                facets.map { it["slug"].asString() }.filter { it in setOf("sistemas-municipales", "gestion-social", "ia-aplicada", "aaa-sin-orden") },
+            )
+            assertEquals("aaa-sin-orden", facets.last()["slug"].asString(), "una categoría sin orden va al final de las facetas")
+            assertTrue(facets.last()["order"]?.isNull ?: true, "sin orden, order es null")
+        } finally {
+            runBlocking { projection.refreshNow() }
+        }
+    }
+
+    @Test
+    fun `category facets come in the category order and carry it`() {
+        val facets = list()["facets"]["categories"].values().filter { it["slug"].asString() in setOf("sistemas-municipales", "gestion-social", "ia-aplicada") }
+
+        assertEquals(listOf("sistemas-municipales", "gestion-social", "ia-aplicada"), facets.map { it["slug"].asString() })
+        assertEquals(listOf(1, 2, 3), facets.map { it["order"].asInt() })
+    }
+
     @Test
     fun `invalid parameters are a 400 naming the field`() {
         for ((query, field) in listOf(

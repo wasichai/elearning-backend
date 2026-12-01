@@ -105,4 +105,18 @@ class OpenApiContractApiTest : WasichaiIntegrationTest() {
             params.toSet(),
         )
     }
+
+    // ADR-0047: el frontend pide sort=collection para la lámina por colección; el contrato enumera los valores
+    @Test
+    fun `the sort parameter lists its values, collection included`() {
+        val sort =
+            spec["paths"]["/api/lms/public/catalog/courses"]["get"]["parameters"]
+                .values()
+                .single { it["name"].asString() == "sort" }
+        assertEquals(listOf("upcoming", "title", "duration", "collection"), sort["schema"]["enum"].values().map { it.asString() })
+        assertEquals("upcoming", sort["schema"]["default"].asString())
+
+        val facet = spec["components"]["schemas"]["CategoryFacet"]["properties"].propertyNames().toList()
+        assertEquals(setOf("slug", "name", "count", "order"), facet.toSet())
+    }
 }

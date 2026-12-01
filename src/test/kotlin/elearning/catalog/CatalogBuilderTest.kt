@@ -117,6 +117,37 @@ class CatalogBuilderTest {
         assertNotEquals(plain.hash, featured.hash)
     }
 
+    // la lámina del catálogo ordena por colección (ADR-0047): el orden de la categoría va en su columna y en el hash
+    @Test
+    fun `the category order is projected and changes the hash`() {
+        val unordered = CatalogBuilder().build(records(version("v1", 1, "PUBLICADA"))).single()
+        val ordered =
+            CatalogBuilder()
+                .build(
+                    records(version("v1", 1, "PUBLICADA")).copy(
+                        categories =
+                            listOf(
+                                record(
+                                    "cat",
+                                    "nombre" to "Gestión municipal",
+                                    "slug" to "gestion-municipal",
+                                    "orden" to 2,
+                                ),
+                            ),
+                    ),
+                ).single()
+        val uncategorized =
+            CatalogBuilder()
+                .build(records(version("v1", 1, "PUBLICADA")).copy(categories = emptyList()))
+                .single()
+
+        assertNull(unordered.categoryOrder)
+        assertEquals(2, ordered.categoryOrder)
+        assertNull(uncategorized.categoryOrder)
+        assertEquals(unordered.json(), ordered.json(), "el orden no está en la ficha")
+        assertNotEquals(unordered.hash, ordered.hash)
+    }
+
     @Test
     fun `a featured draft stays out of the catalog`() {
         val built =

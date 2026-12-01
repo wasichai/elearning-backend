@@ -47,6 +47,10 @@ enum class CatalogSort(
     UPCOMING("upcoming", "(SELECT min(i) FROM unnest(inicios, fines) AS e(i, f) WHERE f >= CURRENT_DATE) ASC NULLS LAST, lower(titulo), slug"),
     TITLE("title", "lower(titulo), slug"),
     DURATION("duration", "semanas, lower(titulo), slug"),
+
+    // cada colección una sola vez y entera (ADR-0047): por el orden de la categoría y su nombre, sin categoría al final;
+    // dentro, como upcoming. el slug cierra el orden, así que la paginación es determinista
+    COLLECTION("collection", "categoria_orden ASC NULLS LAST, categoria_nombre ASC NULLS LAST, categoria_slug ASC NULLS LAST, ${UPCOMING.orderBy}"),
     ;
 
     companion object {
@@ -83,13 +87,13 @@ class CatalogRepository(
             .sql(
                 """
                 INSERT INTO lms.catalogo_publicado
-                    (organizacion, slug, codigo, titulo, resumen, categoria_slug, categoria_nombre, nivel, modalidad, semanas, inicios, fines, ficha, hash,
-                     destacado_orden, actualizado_en)
-                VALUES (:org, :slug, :codigo, :titulo, :resumen, :categoriaSlug, :categoriaNombre, :nivel, :modalidad, :semanas, :inicios, :fines,
-                        CAST(:ficha AS jsonb), :hash, :destacadoOrden, now())
+                    (organizacion, slug, codigo, titulo, resumen, categoria_slug, categoria_nombre, categoria_orden, nivel, modalidad, semanas, inicios, fines,
+                     ficha, hash, destacado_orden, actualizado_en)
+                VALUES (:org, :slug, :codigo, :titulo, :resumen, :categoriaSlug, :categoriaNombre, :categoriaOrden, :nivel, :modalidad, :semanas, :inicios,
+                        :fines, CAST(:ficha AS jsonb), :hash, :destacadoOrden, now())
                 ON CONFLICT (organizacion, slug) DO UPDATE SET
                     codigo = EXCLUDED.codigo, titulo = EXCLUDED.titulo, resumen = EXCLUDED.resumen,
-                    categoria_slug = EXCLUDED.categoria_slug, categoria_nombre = EXCLUDED.categoria_nombre,
+                    categoria_slug = EXCLUDED.categoria_slug, categoria_nombre = EXCLUDED.categoria_nombre, categoria_orden = EXCLUDED.categoria_orden,
                     nivel = EXCLUDED.nivel, modalidad = EXCLUDED.modalidad, semanas = EXCLUDED.semanas,
                     inicios = EXCLUDED.inicios, fines = EXCLUDED.fines, ficha = EXCLUDED.ficha, hash = EXCLUDED.hash,
                     destacado_orden = EXCLUDED.destacado_orden, actualizado_en = now()
@@ -108,7 +112,8 @@ class CatalogRepository(
             .bind("fines", course.endDates.toTypedArray())
             .bind("ficha", course.json())
             .bind("hash", course.hash)
-            .let { spec -> course.featuredOrder?.let { spec.bind("destacadoOrden", it) } ?: spec.bindNull("destacadoOrden", Integer::class.java) }
+            .bindNullable("categoriaOrden", course.categoryOrder)
+            .bindNullable("destacadoOrden", course.featuredOrder)
             .fetch()
             .rowsUpdated()
             .awaitSingle()
@@ -196,14 +201,16 @@ class CatalogRepository(
         return rows to total
     }
 
-    // las categorías con cursos según todos los filtros menos el de categoría: para pintar el filtro
+    // las categorías con cursos según todos los filtros menos el de categoría: para pintar el filtro. en el orden de
+    // categoria.orden (sin orden, al final) y luego por nombre, el mismo que sort=collection (ADR-0047)
     suspend fun categoryFacets(query: CatalogQuery): List<CategoryFacet> {
         val (where, bindings) = where(query.copy(category = null))
         var spec =
             db.sql(
                 """
-                SELECT categoria_slug, categoria_nombre, count(*) AS n FROM lms.catalogo_publicado
-                WHERE $where AND categoria_slug IS NOT NULL GROUP BY categoria_slug, categoria_nombre ORDER BY categoria_nombre
+                SELECT categoria_slug, categoria_nombre, min(categoria_orden) AS orden, count(*) AS n FROM lms.catalogo_publicado
+                WHERE $where AND categoria_slug IS NOT NULL GROUP BY categoria_slug, categoria_nombre
+                ORDER BY orden ASC NULLS LAST, categoria_nombre, categoria_slug
                 """.trimIndent(),
             )
         bindings.forEach { (k, v) -> spec = spec.bind(k, v) }
@@ -213,6 +220,7 @@ class CatalogRepository(
                     row.get("categoria_slug", String::class.java)!!,
                     row.get("categoria_nombre", String::class.java)!!,
                     row.get("n", Number::class.java)!!.toLong(),
+                    row.get("orden", Number::class.java)?.toInt(),
                 )
             }.all()
             .collectList()
@@ -357,3 +365,8 @@ private fun DatabaseClient.GenericExecuteSpec.bindNullable(
     name: String,
     value: String?,
 ): DatabaseClient.GenericExecuteSpec = if (value == null) bindNull(name, String::class.java) else bind(name, value)
+
+private fun DatabaseClient.GenericExecuteSpec.bindNullable(
+    name: String,
+    value: Int?,
+): DatabaseClient.GenericExecuteSpec = if (value == null) bindNull(name, Integer::class.java) else bind(name, value)

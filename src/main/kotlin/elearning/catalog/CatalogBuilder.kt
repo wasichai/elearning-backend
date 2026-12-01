@@ -58,12 +58,17 @@ data class PublishedCourse(
     val endDates: List<LocalDate> = emptyList(),
     // el orden en el banner de la portada; null = no destacado (ADR-0046). va en su columna, no en la ficha
     val featuredOrder: Int? = null,
+    // el orden de su categoría (categoria.orden), para listar por colección (ADR-0047); null = sin categoría o sin orden
+    val categoryOrder: Int? = null,
 ) {
     fun json(): String = MAPPER.writeValueAsString(detail)
 
-    // el orden no está en la ficha: entra en el hash para que cambiarlo también se proyecte
+    // los órdenes no están en la ficha: entran en el hash para que cambiarlos también se proyecte
     val hash: String by lazy {
-        MessageDigest.getInstance("SHA-256").digest((json() + "|" + featuredOrder).toByteArray()).joinToString("") { "%02x".format(it) }
+        MessageDigest
+            .getInstance("SHA-256")
+            .digest((json() + "|" + featuredOrder + "|" + categoryOrder).toByteArray())
+            .joinToString("") { "%02x".format(it) }
     }
 
     companion object {
@@ -223,6 +228,7 @@ class CatalogBuilder {
         val workload = VersionWorkload.of(version.attributes)
         val category = course.ref("categoria")?.let { categories[it] }
         return PublishedCourse(
+            categoryOrder = category?.int("orden"),
             detail =
                 CourseDetail(
                     slug = slug,

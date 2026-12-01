@@ -2,6 +2,8 @@ package elearning.catalog
 
 import elearning.common.LmsProperties
 import elearning.course.PrerequisiteKnowledge
+import io.swagger.v3.oas.annotations.Parameter
+import io.swagger.v3.oas.annotations.media.Schema
 import org.springframework.http.CacheControl
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
@@ -41,6 +43,8 @@ class CatalogController(
         @RequestParam(required = false) minAutonomousHours: String?,
         @RequestParam(required = false) prerequisiteKnowledge: String?,
         @RequestParam(required = false) featured: String?,
+        // los valores de CatalogSort, en el contrato (ADR-0047); OpenApiContractApiTest los compara
+        @Parameter(schema = Schema(type = "string", allowableValues = ["upcoming", "title", "duration", "collection"], defaultValue = "upcoming"))
         @RequestParam(required = false) sort: String?,
         @RequestParam(required = false) page: String?,
         @RequestParam(required = false) size: String?,
