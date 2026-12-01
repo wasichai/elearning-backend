@@ -2,6 +2,19 @@
 
 Lo más nuevo primero. El razonamiento de arquitectura vive en `docs/adr/`; este archivo registra lo que se entregó.
 
+## 2026-12-01 — Catálogo ordenado por colección ([#415](https://github.com/wasichai/elearning-backend/issues/415))
+
+- **Backend**: `GET /api/lms/public/catalog/courses` acepta `sort=collection`: por el orden de la categoría (`categoria.orden`,
+  sin orden al final), su nombre y luego como `upcoming`; los cursos sin categoría van al final. El orden es total: una
+  colección cortada por la página continúa en la siguiente y no reaparece. El defecto sigue siendo `upcoming`.
+- `facets.categories` va en ese mismo orden y cada faceta gana `order`. El contrato OpenAPI enumera los valores de `sort`.
+- La proyección guarda el orden en `lms.catalogo_publicado.categoria_orden` (`V33`). El orden entra en el hash, así que el
+  primer refresco tras desplegar reescribe todas las filas y rellena la columna.
+- Reemplaza la agrupación de filas consecutivas dentro de la página (2026-11-09): el catálogo se ordena por colección en el
+  servidor ([ADR-0047](adr/0047-catalogo-ordenado-por-coleccion-en-el-servidor.md)).
+- Pruebas: `CatalogListApiTest` (orden por colección, corte entre páginas, sin colección al final, orden de las facetas),
+  `CatalogBuilderTest` (proyección del orden y hash) y `OpenApiContractApiTest` (valores de `sort` y `order` en la faceta).
+
 ## 2026-11-14 — Nombre y logo del producto configurables ([#244](https://github.com/wasichai/elearning-frontend/issues/244))
 
 - **Frontend** (`elearning-frontend`): `VITE_APP_LOGO`, que se lee al compilar como `VITE_APP_NAME`, es una ruta del sitio

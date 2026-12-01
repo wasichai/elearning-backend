@@ -216,6 +216,8 @@ data class CategoryFacet(
     val slug: String,
     val name: String,
     val count: Long,
+    // categoria.orden: las facetas ya vienen en este orden (ADR-0047); null = sin orden, al final
+    val order: Int? = null,
 )
 
 data class KnowledgeFacet(
